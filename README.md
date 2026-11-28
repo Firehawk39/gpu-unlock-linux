@@ -9,7 +9,6 @@ Documenting a reported dual-GPU setup using the upstream [Zagitta/gpu-unlock](ht
 [![Linux](https://img.shields.io/badge/platform-Linux-333?logo=linux&logoColor=white)](https://kernel.org/)
 [![NVIDIA](https://img.shields.io/badge/GPU-NVIDIA-76B900?logo=nvidia&logoColor=white)](https://www.nvidia.com/)
 [![Status](https://img.shields.io/badge/status-experimental-orange)](#scope-and-status)
-[![Documentation](https://img.shields.io/badge/project-documentation-blue)](#)
 
 </div>
 
