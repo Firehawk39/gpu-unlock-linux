@@ -115,6 +115,31 @@ The upstream Makefile's 16-file list covers several GPU families; it does not me
 
 No NVIDIA firmware blobs, driver packages, or compiled kernel modules are stored in this repository. Firmware and driver redistribution have separate licensing terms.
 
+## Performance benchmarks
+
+The biggest gains appear in dense tensor-core matrix multiplication using FP16, BF16, and TF32 inputs with FP32 accumulation.
+
+| GPU | Workload | Before | After | Gain |
+|---|---|---:|---:|---:|
+| RTX 3080 Ti 12 GB (GA102) | FP16 GEMM, FP32 accumulation | 76.14 TFLOPS | 135.31 TFLOPS | **+78%** |
+| RTX 3080 Ti 12 GB (GA102) | BF16 GEMM, FP32 accumulation | 76.53 TFLOPS | 134.83 TFLOPS | **+76%** |
+| RTX 3080 Ti 12 GB (GA102) | TF32 GEMM | 38.94 TFLOPS | 71.13 TFLOPS | **+83%** |
+| RTX 3060 12 GB (GA106) | FP16 GEMM, FP32 accumulation | 26.26–27.53 TFLOPS | 48.09–49.03 TFLOPS | **+75–87%** |
+| RTX 3060 12 GB (GA106) | BF16 GEMM, FP32 accumulation | 26.34–27.51 TFLOPS | 49.07–50.24 TFLOPS | **+78–91%** |
+| RTX 3060 12 GB (GA106) | TF32 GEMM | 13.19–13.71 TFLOPS | 23.96–24.72 TFLOPS | **+75–87%** |
+
+### Application-level results
+
+| GPU / workload | Before | After | Gain |
+|---|---:|---:|---:|
+| RTX 3060 · Stable Diffusion 1.5 | 10.21 s | 7.72 s | **32% faster** |
+| RTX 3060 · Stable Diffusion XL | 17.62 s | 12.21 s | **44% faster** |
+| RTX 3060 · Z-Image Turbo INT8 | 10.36 s | 8.99 s | **15% faster** |
+| Dual RTX 3060 · LLM prompt processing | — | — | **about 1–3% faster** |
+| Dual RTX 3060 · LLM token generation | — | — | **approximately unchanged** |
+
+The improvement is workload- and precision-dependent. Dense GEMM benefits substantially, while quantized LLM generation often remains limited by memory bandwidth and data movement. The unlock does not increase VRAM capacity or PCIe bandwidth, and it does not make every compute path faster.
+
 ## Can you install it from this repository?
 
 Not yet—and I don't want to pretend otherwise.
