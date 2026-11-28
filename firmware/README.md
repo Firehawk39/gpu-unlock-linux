@@ -20,12 +20,12 @@ The current upstream family descriptor selects these assets:
 
 The upstream Makefile's 16-entry firmware list is a multi-family package inventory. It includes assets for GA100, GA10x, AD10x, and TU10x; it does not mean every GPU uses all 16 files.
 
-These names are based on upstream <code>main</code> as inspected when this note was written. Pin and inspect the exact upstream commit used by a deployment before relying on the mapping.
+I checked this mapping against upstream commit [`7eb51bccae0a0b7e599e084d971170e9a1e82d0c`](https://github.com/Zagitta/gpu-unlock/commit/7eb51bccae0a0b7e599e084d971170e9a1e82d0c) on 29 November 2026. This pins the source revision used for this documentation; it does not claim that this exact revision was used to build the module on my host. Pin and inspect the exact revision used by any deployment.
 
 References:
-- [Upstream Makefile](https://github.com/Zagitta/gpu-unlock/blob/main/Makefile)
-- [Upstream firmware README](https://github.com/Zagitta/gpu-unlock/blob/main/firmware/README.md)
-- [Upstream recipes and GPU-family table](https://github.com/Zagitta/gpu-unlock/blob/main/kernel/gpu_unlock/recipes.c)
+- [Upstream Makefile](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/Makefile)
+- [Upstream firmware README](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/firmware/README.md)
+- [Upstream recipes and GPU-family table](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/kernel/gpu_unlock/recipes.c)
 
 ## Version and provenance
 
