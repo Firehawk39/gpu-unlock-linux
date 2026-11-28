@@ -6,8 +6,10 @@
   <p>
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
+    <a href="docs/compatibility.md">Compatibility record</a> ·
     <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
-    <a href="firmware/README.md">Firmware mapping</a>
+    <a href="firmware/README.md">Firmware mapping</a> ·
+    <a href="CONTRIBUTING.md">Contributing</a>
   </p>
 </div>
 
@@ -152,7 +154,7 @@ The improvement is workload- and precision-dependent. Dense GEMM benefits substa
 
 The kernel module and its firmware workflow come from [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock). This repository is my independent set of Linux integration notes and test observations; it is not an official upstream fork or an endorsement by the upstream maintainers.
 
-The upstream kernel module is licensed separately from this repository’s original notes and assets. The root [LICENSE](LICENSE) applies only to original documentation and artwork authored for this repository; it does not relicense upstream code, NVIDIA firmware, driver packages, or other third-party material.
+The root [LICENSE](LICENSE) applies to original documentation and artwork in this repository. It does not relicense upstream code, NVIDIA firmware, driver packages, or other third-party material. See [CONTRIBUTING.md](CONTRIBUTING.md) for evidence and submission standards.
 
 ---
 
