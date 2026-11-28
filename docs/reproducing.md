@@ -1,166 +1,86 @@
-# Reproducing a gpu-unlock deployment
+# Reproduction and installation overview
 
-This guide turns the observations in this repository into a repeatable **documentation-led workflow** for another Linux/NVIDIA user. It is not an installer, does not execute commands on the reader's machine, and does not promise that every NVIDIA GPU is supported.
+This repository is a **documentation project**, not an installer or a packaged implementation of `gpu-unlock`. The purpose of this guide is to show another NVIDIA Linux user what information to check, where the installation process comes from, and what evidence makes a result reproducible.
 
-The actual kernel module, package build, firmware extraction and boot integration are maintained by the upstream [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) project. Use its instructions as the installation authority. This repository records how to inspect, document and verify a deployment without confusing one machine's result with universal compatibility.
+The kernel module, supported-device list, firmware workflow, build system and installation procedure belong to the upstream [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) project. Always treat the instructions at the exact upstream revision you choose as the installation authority.
 
-## 1. Establish whether the GPU is in scope
+## 1. Check the target system
 
-The upstream project currently documents these broad families:
+Before changing the host, record:
 
-| GPU generation | Upstream status | Interpretation |
-|---|---|---|
-| GeForce RTX 30 / Ampere | Stable | Listed as supported upstream; still verify the exact PCI device ID |
-| GeForce RTX 40 / Ada | Experimental | Do not treat as production-proven |
-| GeForce RTX 20 / Turing | Experimental | Do not treat as production-proven |
-| GeForce RTX 50 / Blackwell | Not supported | Do not attempt this procedure |
+- NVIDIA GPU model and exact PCI device ID for each card
+- Linux distribution and release, kernel version and kernel headers
+- NVIDIA driver and CUDA versions
+- Secure Boot state, bootloader and initramfs implementation
+- Current NVIDIA driver health and GPU visibility
 
-This is an upstream support summary, not a compatibility guarantee from this repository. The exact PCI device IDs and per-device recipes are defined in upstream `kernel/gpu_unlock/recipes.c`. Check the file at the exact source revision you intend to build. A GPU family name alone is not sufficient: laptop power management, board variants and device IDs can matter.
+A quick baseline can be collected with:
 
-**My recorded machine:** RTX 3080 Ti 12 GB (GA102, `10de:2208`) plus RTX 3060 12 GB (GA106, `10de:2504`). This is one dual-GPU host report, not proof that all Ampere cards or all two-GPU combinations behave identically.
-
-## 2. Capture a baseline before changing anything
-
-Run these read-only commands and save their output with your deployment notes:
-
-```sh
-date -Is
+~~~sh
 cat /etc/os-release
-uname -a
 uname -r
-cat /proc/cmdline
 nvidia-smi
-nvidia-smi -q
 lspci -nnk -d 10de:
-lsmod | grep -E '^(nvidia|gpu_unlock)'
-modinfo nvidia 2>/dev/null | head -n 20
-mokutil --sb-state 2>&1 || true
-```
+mokutil --sb-state
+~~~
 
-Record the kernel headers/build tree and compiler separately:
+Commands may differ by distribution. Save the full output and note any unavailable command. Check the exact PCI IDs against the upstream device recipes; a GPU generation or family name alone is not a compatibility guarantee.
 
-```sh
-test -e /lib/modules/$(uname -r)/build && readlink -f /lib/modules/$(uname -r)/build
-cc --version | head -n 1
-```
+## 2. Pin and review upstream
 
-If a command is unavailable, record that rather than silently omitting the field. Do not publish serial numbers, hostnames, public IP addresses, usernames, or other identifying information in a public report.
+Use a specific upstream Git commit rather than relying on a moving branch. Review its README, supported-device recipes, Makefile, firmware instructions and boot integration. Record the full commit hash, build requirements and any experimental or unsupported status.
 
-## 3. Pin and inspect upstream source
+Upstream project: [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock).
 
-Do not build from an unpinned moving branch when trying to make a result reproducible.
+## 3. Build and install
 
-```sh
-git clone https://github.com/Zagitta/gpu-unlock.git
-cd gpu-unlock
-git checkout <reviewed-commit>
-git rev-parse HEAD
-git status --short
-```
+Follow the build and installation instructions provided by the pinned upstream revision and confirm that your distribution and boot environment are covered.
 
-Replace `<reviewed-commit>` with the exact upstream commit you have reviewed. Record the resulting full commit hash in your report. The commit pinned in [firmware/README.md](../firmware/README.md) is the revision used for that document's firmware-family references; it is not evidence that the same revision was installed on my host.
+At a high level, the process involves:
 
-Before building, inspect the upstream README, Makefile, supported device IDs, firmware notes and packaging/boot files at that commit. Confirm that the instructions and device recipe still match your hardware. If the source has changed since the revision documented here, update your report rather than silently substituting the new version.
+1. Preparing the matching kernel build environment.
+2. Obtaining and validating the firmware required for the target GPU family, following NVIDIA's licensing terms.
+3. Building and installing the upstream module/package.
+4. Integrating the module and firmware with the system's initramfs.
+5. Enabling the module using the boot configuration documented upstream.
 
-## 4. Follow the upstream build and installation procedure
+The exact commands and configuration are revision- and distribution-dependent. This repository does not provide a universal install script, firmware downloader, or automated rollback utility. Do not copy the host-specific module options in the README as a universal recipe.
 
-The upstream README currently documents native package installation through:
+See [firmware mapping and provenance](../firmware/README.md) and [boot-order architecture notes](architecture.md).
 
-```sh
-make install
-```
+## 4. Verify and keep a recovery path
 
-It also documents explicit distribution targets:
+After reboot, verify that the intended kernel parameters are active, the module is present in the initramfs and loaded, the kernel log shows the expected activity for the correct PCI devices, and NVIDIA detects the GPUs without initialization or firmware errors.
 
-```sh
-make install-arch
-make install-deb
-make install-rpm
-```
+Useful checks include:
 
-These are **upstream commands**, not scripts supplied by this repository. They install build dependencies, build packages, and install system components; they are not read-only. Read the current upstream instructions and package definitions before running them, confirm that your distribution is supported, and make sure you have a working recovery path and backups.
-
-Do not copy the host-specific `softdep nvidia pre: gpu_unlock` example from this repository as a universal installation recipe. The documented upstream package workflow integrates with the initramfs generator and is designed to load the module before NVIDIA binds the device. Boot integration differs by initramfs implementation and configuration. Follow the upstream instructions for your actual initramfs generator and inspect the generated image.
-
-## 5. Opt in through the kernel command line
-
-The upstream documentation describes enabling the module with:
-
-```text
-gpu_unlock.targets=all
-```
-
-Append the parameter using the bootloader procedure appropriate to your distribution, preserving all existing kernel parameters. The upstream README currently documents GRUB, Fedora/RHEL `grubby`, systemd-boot and UKI cases. Follow the instructions at the exact upstream revision you selected, then rebuild the relevant boot configuration or image as instructed.
-
-Do not assume that editing `/etc/default/grub` is sufficient on systems using UKIs, systemd-boot, custom presets, or a different initramfs configuration.
-
-## 6. Verify the result after reboot
-
-After reboot, collect:
-
-```sh
+~~~sh
 cat /proc/cmdline
-uname -r
+lsmod | grep -E 'gpu_unlock|nvidia'
 nvidia-smi
-lsmod | grep -E '^(gpu_unlock|nvidia)'
-modinfo gpu_unlock
-sudo journalctl -k -b --no-pager | grep -iE 'gpu_unlock|nvidia|firmware'
-```
+journalctl -k -b --no-pager | grep -iE 'gpu_unlock|nvidia|firmware'
+~~~
 
-Also inspect the complete boot log, not only filtered lines. Confirm that:
+Filtered log output is only a starting point; retain the complete boot log when investigating module ordering. A loaded module or a successful `nvidia-smi` result alone does not prove that the unlock ran at the required point in the boot sequence.
 
-1. The intended kernel command-line parameter is present.
-2. The module exists and is built for the running kernel.
-3. The initramfs actually contains the module and required firmware.
-4. The unlock messages refer to the expected PCI addresses.
-5. NVIDIA subsequently detects and operates the intended GPUs.
-6. No firmware, signature, module-version, or initialization errors are present.
+Before installation, read the upstream removal/recovery instructions, back up any files you change, and make sure you can reach your distribution's recovery environment. This repository does not claim to provide a tested rollback procedure.
 
-A loaded module in `lsmod` after boot does not prove it ran before NVIDIA. A log line showing an unlock does not, by itself, prove every part of the initramfs ordering. Record the actual boot path and relevant timestamps before describing ordering as verified.
+## 5. Make the result reproducible
 
-## 7. Record a deployment report
+For each tested host, record:
 
-Copy [the compatibility record](compatibility.md) and add one row per host. At minimum, include:
+- GPU models, PCI IDs and PCI addresses
+- Distribution, kernel, headers, driver and Secure Boot state
+- Upstream commit and build result
+- Firmware version, provenance, filenames and checksums (not the firmware files)
+- Bootloader/initramfs details and relevant configuration
+- Boot logs, module activity and NVIDIA detection output
+- Any errors, recovery steps and benchmark methodology
 
-- Distribution and release, kernel, headers and compiler.
-- GPU model, architecture, PCI device ID and PCI address for every card.
-- NVIDIA driver version and Secure Boot state.
-- Initramfs generator and bootloader.
-- Exact upstream Git commit and local repository cleanliness.
-- Firmware input version, provenance, generated filenames and SHA-256 checksums.
-- Build commands, package versions and complete build output.
-- Kernel command line and initramfs inspection evidence.
-- Full boot log and module-load ordering evidence.
-- NVIDIA detection output and any failures.
-- Recovery steps actually tested on that machine.
+Distinguish clearly between upstream documentation, a successful build, an owner-reported boot, and an independently reproduced result. Do not generalize from one machine.
 
-Keep logs sanitized. Never commit NVIDIA firmware, driver archives, compiled modules, private keys, or machine-specific secrets.
+## What this repository demonstrates
 
-## 8. Separate the evidence levels
+The documented host is a Debian 13 system with an RTX 3080 Ti 12 GB (GA102, `10de:2208`) and an RTX 3060 12 GB (GA106, `10de:2504`), both operating over PCIe 4.0 x8. Its configuration and observations are recorded in the [compatibility record](compatibility.md).
 
-Use these labels consistently in issues, tables and documentation:
-
-| Label | Minimum evidence |
-|---|---|
-| **Documented** | Procedure or claim has a cited upstream source; not tested by this repository |
-| **Build-tested** | Exact commit builds against the recorded kernel/toolchain; no hardware success implied |
-| **Host-reported** | Owner provides configuration and relevant logs from a physical machine |
-| **Boot-verified** | Initramfs contents and actual boot sequence demonstrate the required pre-NVIDIA execution |
-| **Workload-tested** | Before/after measurements include commands, workload settings, warm-up and repeated samples |
-| **Independently reproduced** | A separate person reproduces the result on a separately documented host |
-
-Do not promote a result to a stronger evidence level without the corresponding artifacts.
-
-## Scope and limitations
-
-This guide is intentionally documentation-first. It does not provide an automated detector, universal installer, firmware downloader, benchmark runner or rollback script. It cannot establish compatibility for a reader's hardware remotely.
-
-The upstream project is the source of truth for current supported devices and installation mechanics. This repository adds a structured way to capture and compare real deployments. For problems with the module itself, consult upstream; for corrections to these records, see [CONTRIBUTING.md](../CONTRIBUTING.md).
-
-## Upstream references
-
-- [Upstream README and installation instructions](https://github.com/Zagitta/gpu-unlock)
-- [Upstream Makefile and package targets](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/Makefile)
-- [Upstream GPU-family recipes](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/kernel/gpu_unlock/recipes.c)
-- [Firmware mapping notes](../firmware/README.md)
-- [Architecture and boot-order notes](architecture.md)
+That is one documented dual-GPU setup—not a universal compatibility claim. The goal here is to make the integration understandable and technically reviewable, so another user or reviewer can see what was done and what would need to be checked on a different machine.
