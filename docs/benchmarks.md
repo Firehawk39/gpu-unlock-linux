@@ -9,7 +9,6 @@ I am keeping the distinction explicit. A successful unlock log proves that the m
 - Dense FP16/BF16/TF32 GEMM with FP32 accumulation is where the strongest uplift appears. The reports below show roughly **+76% to +91%** on the two relevant GPU families.
 - FP16 with FP16 accumulation and INT8 controls remain essentially unchanged. That is consistent with the unlock targeting the reduced-rate tensor path rather than raising every kind of GPU compute.
 - Diffusion workloads using FP16/BF16 show meaningful but smaller gains, around **+32% to +44%** in the cited RTX 3060 report.
-- Quantized GGUF inference is a different story. On a dual-RTX-3060 system, llama.cpp prefill moved only about **0.4% to 3.4%**, while token generation was effectively unchanged.
 - These figures are not a prediction for my exact system. The upstream reports use different drivers, CUDA/PyTorch versions, power limits, and test procedures.
 
 ## RTX 3080 Ti 12 GB — GA102
@@ -94,7 +93,7 @@ The report says all 18 output images generated with matching seeds were bit-iden
 ## What these results do—and do not—establish
 
 1. **The strongest effect is precision-specific.** The repeatable pattern across the cited reports is a large uplift for FP16/BF16/TF32 input with FP32 accumulation, with FP16-accumulation and INT8 controls staying flat.
-2. **Dense GEMM is not the same as application performance.** GEMM can improve by roughly 75–91%, while quantized LLM prefill may improve only 1–4% and token generation may not move at all.
+2. **Dense GEMM is not the same as application performance.** GEMM improved by 76–91% in the listed tests, while the RTX 3080 Ti LLM-prefill test improved by only 2.4–3.9%.
 3. **Power limits matter.** The RTX 3060 report hit its 170 W limit after unlocking. The RTX 3080 Ti report deliberately held a 320 W limit constant. A higher issue rate does not guarantee a proportional application speedup.
 4. **The reports are not perfectly comparable.** They use different drivers, CUDA/PyTorch versions, clocks, kernels, sampling procedures, and unlock paths. Treat each before/after pair as evidence for that one machine, not as a cross-card leaderboard.
 5. **These do not validate my exact host's performance.** My host uses a Ryzen 5 5600X, RTX 3080 Ti + RTX 3060, Debian 13 kernel 6.12.113, and NVIDIA driver 550.163.01. The reports above use newer driver/kernel stacks than my host. I have not published a controlled benchmark run on my own host.
