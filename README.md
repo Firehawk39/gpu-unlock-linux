@@ -133,9 +133,9 @@ The biggest gains appear in dense tensor-core matrix multiplication using FP16, 
 | RTX 3080 Ti 12 GB (GA102) | FP16 GEMM, FP32 accumulation | 76.14 TFLOPS | 135.31 TFLOPS | **+78%** |
 | RTX 3080 Ti 12 GB (GA102) | BF16 GEMM, FP32 accumulation | 76.53 TFLOPS | 134.83 TFLOPS | **+76%** |
 | RTX 3080 Ti 12 GB (GA102) | TF32 GEMM | 38.94 TFLOPS | 71.13 TFLOPS | **+83%** |
-| RTX 3060 12 GB (GA106) | FP16 GEMM, FP32 accumulation | 26.26–27.53 TFLOPS | 48.09–49.03 TFLOPS | **+75–87%** |
-| RTX 3060 12 GB (GA106) | BF16 GEMM, FP32 accumulation | 26.34–27.51 TFLOPS | 49.07–50.24 TFLOPS | **+78–91%** |
-| RTX 3060 12 GB (GA106) | TF32 GEMM | 13.19–13.71 TFLOPS | 23.96–24.72 TFLOPS | **+75–87%** |
+| RTX 3060 12 GB (GA106) | FP16 GEMM, FP32 accumulation | 26.26–27.53 TFLOPS | 48.09–49.03 TFLOPS | **+78–83%** |
+| RTX 3060 12 GB (GA106) | BF16 GEMM, FP32 accumulation | 26.34–27.51 TFLOPS | 49.07–50.24 TFLOPS | **+83–86%** |
+| RTX 3060 12 GB (GA106) | TF32 GEMM | 13.19–13.71 TFLOPS | 23.96–24.72 TFLOPS | **+80–82%** |
 
 ### Application-level results
 
