@@ -69,7 +69,7 @@ The host configuration below is only one data point. I have added a [documentati
 | CPU | AMD Ryzen 5 5600X |
 | Motherboard | ASRock X570 Taichi Razer Edition |
 | RAM | 64 GB DDR4 |
-| GPU 1 | NVIDIA RTX 3080 Ti · 12 GB · GA102 |
+| GPU 1 | NVIDIA RTX 3080 Ti · 12 GB · GA102 · **custom liquid-cooled** |
 | GPU 2 | NVIDIA RTX 3060 · 12 GB · GA106 |
 | PCIe link | PCIe 4.0 x8 per GPU (both cards) |
 | Kernel | `6.12.113+deb13-amd64` |
