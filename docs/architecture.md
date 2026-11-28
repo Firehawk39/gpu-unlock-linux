@@ -1,71 +1,70 @@
 # Architecture and boot-order considerations
 
-This document records a Linux integration model for the upstream gpu-unlock module. It is descriptive, not an installer guide. Validate every step against the exact target kernel, NVIDIA driver, and boot process.
+This document describes the host-side Linux integration reported for this repository. It is not an installer specification and does not prove every distribution follows the same boot path.
 
 ## Components
 
-1. **gpu-unlock kernel module** — built locally for the target kernel.
-2. **NVIDIA kernel modules** — loaded by the host's NVIDIA driver stack.
+1. **gpu-unlock kernel module** — built from the upstream project for the target kernel.
+2. **NVIDIA kernel modules** — loaded by the host NVIDIA driver stack.
 3. **Module-load configuration** — requests module loading and declares a modprobe soft dependency.
-4. **Local firmware staging** — provides the firmware expected by the module/driver combination without placing proprietary files in this repository.
+4. **Local firmware assets** — generated from pinned NVIDIA inputs by the upstream firmware extraction process.
 
-## Reported configuration files
+## Reported configuration
 
-The initial host configuration uses:
+The reported host used:
 
-- `/etc/modules-load.d/gpu_unlock.conf`
-- `/etc/modprobe.d/gpu_unlock.conf`
+- <code>/etc/modules-load.d/gpu_unlock.conf</code> containing <code>gpu_unlock</code>
+- <code>/etc/modprobe.d/gpu_unlock.conf</code> containing:
 
-The reported intent is for the first file to request `gpu_unlock` during system module loading and for the second to declare:
-
-```text
+~~~text
+options gpu_unlock targets=all
 softdep nvidia pre: gpu_unlock
-```
+~~~
 
-The exact contents and permissions used on the working host should be captured and reviewed before turning this description into a copy-paste deployment procedure.
+The first file asks systemd's module-loading service to load the module. The second passes the module parameter and asks modprobe to load <code>gpu_unlock</code> before <code>nvidia</code> when that load path honors soft dependencies.
 
 ## Critical boot-order caveat
 
-A modprobe soft dependency is a request to modprobe. It is not a universal kernel-level guarantee that one module will precede another in every loading path.
+A modprobe soft dependency is a request to modprobe. It is not a universal kernel-level ordering guarantee.
 
-In particular:
+- If NVIDIA modules are included in and loaded from the initramfs, host-side <code>/etc/modprobe.d</code> configuration may be applied too late.
+- If another service or script inserts modules directly rather than using modprobe, soft-dependency handling may be bypassed.
+- A file in <code>/etc/modules-load.d</code> does not by itself prove that the module loaded before NVIDIA.
+- Seeing <code>gpu_unlock</code> in <code>lsmod</code> after boot does not prove that it ran before NVIDIA bound the GPUs.
 
-- If NVIDIA modules are included in and loaded from the initramfs, host-side `/etc/modprobe.d` configuration may be applied too late.
-- If another service or script inserts modules directly rather than using modprobe, modprobe soft-dependency handling may be bypassed.
-- The existence of a file in `/etc/modules-load.d` does not by itself prove that the module loaded before NVIDIA.
-- A module can appear in `lsmod` after boot even if the required ordering was not respected.
+A host should not be described as boot-order validated until its actual boot path and full logs demonstrate the required sequence.
 
-Before considering a host validated, capture evidence from the actual boot showing the load order, module state, and relevant driver messages. Record whether the NVIDIA modules were loaded from initramfs or from the host root filesystem.
+## Firmware family selection
 
-## Local build requirement
+The two reported cards are GA102 and GA106 devices. The current upstream <code>recipes.c</code> maps both to GA10x. Its family descriptor selects the GA102 SEC2 Booter and GA10x GSP image, with the GA102 boot image and descriptor. See [firmware handling](../firmware/README.md) and the upstream [family table](https://github.com/Zagitta/gpu-unlock/blob/main/kernel/gpu_unlock/recipes.c).
 
-Build the module against the headers/build tree matching the kernel that will load it. A module built for a different kernel release or configuration may fail to load or may behave incorrectly.
+Pin the upstream commit before treating a <code>main</code>-branch mapping as a stable deployment specification.
 
-At minimum, record:
+## Local build and evidence requirements
 
-- `uname -r`
-- Installed kernel headers/build-tree package and version
+Build the upstream module using instructions for the exact revision. The root Makefile's default target is not a substitute for the documented package/DKMS workflow.
+
+For each tested host, record:
+
+- <code>uname -r</code>
+- Kernel headers/build-tree version
 - Compiler version
-- Upstream gpu-unlock source revision/commit
-- Build command and complete build output
-- `modinfo gpu_unlock.ko` output
-- `dmesg` output from a controlled load attempt
+- Upstream source commit
+- Build/install method and complete output
+- <code>modinfo gpu_unlock</code> output
+- <code>lsmod</code> and relevant NVIDIA module state
+- Full <code>dmesg</code> output from boot
+- Evidence showing whether NVIDIA modules came from initramfs or the root filesystem
 
-Do not commit compiled `.ko` files. They are kernel- and build-specific artifacts.
-
-## Firmware handling
-
-Firmware must be obtained and staged locally from a source the operator is entitled to use. This repository intentionally contains no firmware payloads. See [firmware/README.md](../firmware/README.md).
-
-Record the firmware version, source URL or package provenance, file names, and checksums in local deployment notes. Do not publish proprietary firmware blobs or driver packages.
+Do not commit compiled <code>.ko</code> files.
 
 ## Failure and recovery
 
-A failed module insertion does not necessarily mean that the device is untouched or that retrying is safe. Driver initialization can involve device state changes and firmware execution. Treat a failed initialization as a recovery event:
+A failed module insertion does not prove the device was untouched or that retrying is safe. Initialization may change device state or execute firmware.
 
 1. Stop repeated load/unload attempts.
 2. Capture kernel logs and module state.
-3. Follow a tested rollback or host recovery procedure.
+3. Use a recovery procedure tested on the target host.
 4. Reboot only when the recovery path is understood.
 
-A future release should include a tested rollback procedure before offering automated installation.
+No automated installer or rollback script is currently supplied by this repository.
