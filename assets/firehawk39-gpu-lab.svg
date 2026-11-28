@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Firehawk39 — gpu-unlock-linux</title>
+  <desc id="desc">A personal Linux GPU lab project documenting an NVIDIA RTX 3080 Ti and RTX 3060 dual-GPU experiment.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101827"/>
+      <stop offset="1" stop-color="#172b31"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#76b900"/>
+      <stop offset="1" stop-color="#b8e35b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <path d="M0 260H1200" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="1050" cy="70" r="170" fill="#76b900" opacity=".08"/>
+  <circle cx="1050" cy="70" r="115" fill="none" stroke="#76b900" stroke-opacity=".22" stroke-width="2"/>
+  <g transform="translate(72 66)">
+    <rect x="0" y="0" width="8" height="152" rx="4" fill="url(#accent)"/>
+    <text x="30" y="24" fill="#a9c2c8" font-family="Segoe UI,Arial,sans-serif" font-size="18" letter-spacing="4">FIREHAWK39 / LINUX GPU LAB</text>
+    <text x="30" y="91" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="700">gpu-unlock-linux</text>
+    <text x="32" y="132" fill="#c4d0d4" font-family="Segoe UI,Arial,sans-serif" font-size="22">A hands-on dual-GPU integration experiment</text>
+  </g>
+  <g transform="translate(810 112)">
+    <rect x="0" y="0" width="150" height="86" rx="12" fill="#203641" stroke="#76b900" stroke-width="1.5"/>
+    <rect x="18" y="16" width="30" height="54" rx="5" fill="#76b900" opacity=".9"/>
+    <text x="62" y="39" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700">RTX</text>
+    <text x="62" y="62" fill="#c4d0d4" font-family="Segoe UI,Arial,sans-serif" font-size="17">3080 Ti</text>
+    <rect x="174" y="0" width="150" height="86" rx="12" fill="#203641" stroke="#76b900" stroke-width="1.5"/>
+    <rect x="192" y="16" width="30" height="54" rx="5" fill="#76b900" opacity=".65"/>
+    <text x="236" y="39" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700">RTX</text>
+    <text x="236" y="62" fill="#c4d0d4" font-family="Segoe UI,Arial,sans-serif" font-size="17">3060</text>
+    <text x="0" y="121" fill="#9fb1b7" font-family="Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="2">GA102  +  GA106  /  24 GB VRAM</text>
+  </g>
+</svg>
