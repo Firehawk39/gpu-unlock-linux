@@ -36,7 +36,7 @@ A host should not be described as boot-order validated until its actual boot pat
 
 ## Firmware family selection
 
-The two reported cards are GA102 and GA106 devices. The current upstream <code>recipes.c</code> maps both to GA10x. Its family descriptor selects the GA102 SEC2 Booter and GA10x GSP image, with the GA102 boot image and descriptor. See [firmware handling](../firmware/README.md) and the upstream [family table](https://github.com/Zagitta/gpu-unlock/blob/main/kernel/gpu_unlock/recipes.c).
+The two reported cards are GA102 and GA106 devices. The reviewed upstream <code>recipes.c</code> revision maps both to GA10x. Its family descriptor selects the GA102 SEC2 Booter and GA10x GSP image, with the GA102 boot image and descriptor. See [firmware handling](../firmware/README.md) and the upstream [family table](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/kernel/gpu_unlock/recipes.c).
 
 Pin the upstream commit before treating a <code>main</code>-branch mapping as a stable deployment specification.
 
