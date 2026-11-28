@@ -8,11 +8,14 @@ Module.symvers
 modules.order
 .*.cmd
 
-# Local firmware and proprietary driver payloads
-firmware/**/*.bin
-firmware/**/*.elf
-firmware/**/*.img
-firmware/**/*.fw
+# Firmware and proprietary NVIDIA payloads (never commit these)
+*.bin
+*.elf
+*.img
+*.fw
+*.run
+*.tar
+*.tar.*
 firmware-local/
 610.43.03/
 
@@ -22,10 +25,18 @@ dist/
 *.deb
 *.rpm
 
-# Logs and temporary files
+# Logs, caches and temporary files
 *.log
 *.tmp
 *.bak
+*.swp
+*~
+*.pyc
+__pycache__/
+.pytest_cache/
+.cache/
+.venv/
+venv/
 
 # Local environment files
 .env
