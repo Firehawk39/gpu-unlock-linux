@@ -132,6 +132,9 @@ The biggest gains appear in dense tensor-core matrix multiplication using FP16, 
 
 | GPU / workload | Before | After | Gain |
 |---|---:|---:|---:|
+| RTX 3080 Ti · LLM prefill, 7K prompt | 1,309 tok/s | 1,340 tok/s | **2.4% faster** |
+| RTX 3080 Ti · LLM prefill, 32K prompt | 1,355 tok/s | 1,396 tok/s | **3.0% faster** |
+| RTX 3080 Ti · LLM prefill, 128K prompt | 1,314 tok/s | 1,365 tok/s | **3.9% faster** |
 | RTX 3060 · Stable Diffusion 1.5 | 10.21 s | 7.72 s | **32% faster** |
 | RTX 3060 · Stable Diffusion XL | 17.62 s | 12.21 s | **44% faster** |
 | RTX 3060 · Z-Image Turbo INT8 | 10.36 s | 8.99 s | **15% faster** |
