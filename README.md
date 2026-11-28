@@ -103,7 +103,7 @@ options nvidia NVreg_EnableGpuFirmware=0
 
 The intention was to request the unlock module during boot and have modprobe load it before NVIDIA when the NVIDIA module is loaded through a path that honours soft dependencies. The power-limit service is independent of the NVIDIA module-loading relationship.
 
-**Important detail:** `softdep` is a modprobe hint, not a kernel-level ordering guarantee. It can be bypassed by direct module insertion, and a host-side config may be too late if NVIDIA is loaded from the initramfs. The logs I captured show the unlock activity; they do not, by themselves, prove every step of the boot ordering. I've documented that distinction in [the architecture notes](docs/architecture.md).
+**Important detail:** `softdep` is a modprobe hint, not a kernel-level ordering guarantee. It can be bypassed by direct module insertion, and a host-side config may be too late if NVIDIA is loaded from the initramfs. The upstream README explicitly avoids `softdep nvidia pre:` because kmod honours only the first `softdep nvidia` rule it reads, which can conflict with rules supplied by other packages. The rule shown here is part of my recorded host configuration, not the upstream project's recommended boot integration. For a new deployment, follow the upstream initramfs-based instructions and check the actual boot path. The logs I captured show the unlock activity; they do not, by themselves, prove every step of the boot ordering. I've documented that distinction in [the architecture notes](docs/architecture.md).
 
 ## What I saw
 
