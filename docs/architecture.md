@@ -8,6 +8,7 @@ This document describes the host-side Linux integration reported for this reposi
 2. **NVIDIA kernel modules** — loaded by the host NVIDIA driver stack.
 3. **Module-load configuration** — requests module loading and declares a modprobe soft dependency.
 4. **Local firmware assets** — generated from pinned NVIDIA inputs by the upstream firmware extraction process.
+5. **GPU power-limit service** — runs a UUID-based script at boot and orders Docker after the script completes.
 
 ## Reported configuration
 
@@ -22,6 +23,12 @@ softdep nvidia pre: gpu_unlock
 ~~~
 
 The first file asks systemd's module-loading service to load the module. The second passes the module parameter and asks modprobe to load <code>gpu_unlock</code> before <code>nvidia</code> when that load path honors soft dependencies.
+
+## Separate GPU power-limit and Docker sequence
+
+The host also runs `nvidia-power-limits.service` before Docker. A Docker service drop-in named `nvidia-power-interlock.conf` uses `Requires=nvidia-power-limits.service` and `After=nvidia-power-limits.service`. The script applies 305 W to the RTX 3080 Ti and 125 W to the RTX 3060 by GPU UUID. See [GPU power limits and Docker interlock](power-limits.md).
+
+This Docker dependency is independent of the `gpu_unlock`/NVIDIA module-loading relationship described below. It does not establish kernel-module ordering. Also, the script as documented does not yet fail closed on every `nvidia-smi` error, so a successful unit result alone does not prove both limits were applied.
 
 ## Critical boot-order caveat
 
