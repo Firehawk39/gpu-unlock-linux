@@ -1,6 +1,6 @@
-# GPU power limits and Docker interlock
+# GPU power limits as a failsafe
 
-Alongside `gpu_unlock`, my host uses a small boot-time script to apply fixed power limits to the two installed GPUs before Docker starts the mining container.
+Alongside `gpu_unlock`, my host uses a boot-time script to apply fixed power limits to the two installed GPUs. These limits act as a power-draw failsafe: they cap each card's configured maximum board power rather than allowing it to run at its unrestricted default limit.
 
 ## Power-limit script
 
@@ -10,8 +10,6 @@ The script, `apply-gpu-power-limits.sh`, discovers GPUs through `nvidia-smi -L` 
 |---|---:|
 | RTX 3080 Ti | 305 W |
 | RTX 3060 | 125 W |
-
-The RTX 3070 entry used in an earlier version of the setup has been removed; it is not part of the current dual-GPU host.
 
 The relevant logic is:
 
@@ -28,39 +26,21 @@ for uuid in $(nvidia-smi -L 2>/dev/null | awk '{print $NF}' | tr -d '()'); do
 done
 ```
 
-UUID-based selection avoids depending on which GPU Linux or the NVIDIA driver labels as index 0 or 1 after a reboot.
+UUID-based selection avoids depending on which GPU Linux or the NVIDIA driver labels as index 0 or 1 after a reboot. The card-name match ensures each configured limit is applied to its corresponding GPU.
 
-## systemd and Docker ordering
+## Boot-time application
 
-Two systemd configuration files coordinate the startup:
+The `nvidia-power-limits.service` systemd unit runs `apply-gpu-power-limits.sh` during boot. Its purpose is to reapply the configured caps after startup, so the GPUs have their intended power limits before workloads use them.
 
-- **`nvidia-power-limits.service`** runs the script once at boot. It is ordered before `docker.service` and is wanted by `docker.service` and `multi-user.target`.
-- **`nvidia-power-interlock.conf`** is a Docker service drop-in containing:
+The limits are a failsafe against excessive power draw under load; they are not a replacement for adequate cooling, a stable PSU, or monitoring. The configured wattages are specific to these cards and this host.
 
-  ```ini
-  [Unit]
-  Requires=nvidia-power-limits.service
-  After=nvidia-power-limits.service
-  ```
+## Verification and limitation
 
-This makes Docker require the power-limit service and wait for it to finish successfully before starting. The intended sequence is:
+After the service runs, check the applied limits with:
 
-```text
-systemd boot
-  └─ nvidia-power-limits.service
-       └─ apply-gpu-power-limits.sh
-            ├─ enable persistence mode
-            ├─ RTX 3080 Ti → 305 W
-            └─ RTX 3060 → 125 W
-       └─ service completes
-            └─ Docker may start
-                 └─ onezerominer container starts
+```bash
+nvidia-smi --query-gpu=name,power.limit --format=csv
 ```
 
-The interlock is intended to prevent the mining container from starting before the configured limits have been applied. It is separate from the `gpu_unlock` module's boot-time loading and does not prove NVIDIA module ordering.
+The script as shown does not explicitly verify the final limit values or exit non-zero for every failed `nvidia-smi` operation. Therefore, treat the configured values as the intended failsafe settings and verify the reported limits after boot rather than assuming the service's successful completion proves that every command succeeded. A stricter implementation would check each command and confirm the resulting power limit.
 
-## Important implementation detail
-
-The script shown above does not explicitly stop on every `nvidia-smi` failure or verify that both target limits were successfully applied. Therefore, a successful systemd service result is not, by itself, proof that both limits were set. For a strict fail-closed interlock, the script should validate each target GPU and each `nvidia-smi` operation, and exit non-zero if a required limit cannot be applied. The current description records the setup; it does not claim that this failure handling has been implemented or tested.
-
-The configured wattages are host-specific values, not recommendations for other cards. Check the supported power range and cooling of the exact board before applying a limit.
