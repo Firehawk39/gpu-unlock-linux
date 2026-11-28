@@ -9,7 +9,8 @@
     <a href="docs/compatibility.md">Compatibility record</a> ·
     <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
     <a href="firmware/README.md">Firmware mapping</a> ·
-    <a href="CONTRIBUTING.md">Contributing</a>
+    <a href="CONTRIBUTING.md">Contributing</a> ·
+    <a href="SECURITY.md">Security</a>
   </p>
 </div>
 
