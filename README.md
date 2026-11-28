@@ -38,7 +38,6 @@ The workaround described here uses standard host-side module configuration files
 
 This is a single-machine test record, not a compatibility matrix.
 
-
 ## How the reported workaround is configured
 
 Two files are used:
@@ -73,7 +72,6 @@ The author's reported setup used firmware extracted from NVIDIA version `610.43.
 These versions are described as serving separate roles: the unlock module's early initialization path uses its staged firmware, while the regular host NVIDIA driver subsequently manages the GPUs. The host driver was configured with `NVreg_EnableGpuFirmware=0`.
 
 This distinction should not be interpreted as a general compatibility guarantee. Confirm the exact firmware files, their intended role, and version requirements against the upstream source revision used for the build. The repository does not distribute those files. See [firmware handling](firmware/README.md).
-
 
 ## Installation
 
@@ -116,7 +114,7 @@ sudo install -m 0644 /path/to/extracted-610.43.03/*.bin \
 The author reports using 16 `.bin` files. Verify the exact required filenames and count against the upstream revision you are building; a count of 16 alone does not establish that the correct files are present.
 
 ```bash
-find /usr/lib/firmware/gpu-unlock/610.43.03 -maxdepth 1 -type f -name '*.bin' -printf '%f\n' | sort
+find /usr/lib/firmware/gpu-unlock/610.43.03 -maxdepth 1 -type f -name '*.bin' -printf '%f\\n' | sort
 ```
 
 Do not download firmware from unverified mirrors or commit it to this repository.
@@ -124,7 +122,7 @@ Do not download firmware from unverified mirrors or commit it to this repository
 ### 3. Configure module loading
 
 ```bash
-printf 'gpu_unlock\n' | sudo tee /etc/modules-load.d/gpu_unlock.conf
+printf 'gpu_unlock\\n' | sudo tee /etc/modules-load.d/gpu_unlock.conf
 
 sudo tee /etc/modprobe.d/gpu_unlock.conf >/dev/null <<'EOF'
 options gpu_unlock targets=all
@@ -203,13 +201,3 @@ Then perform a controlled shutdown. The author recommends a full cold power-off 
 - This repository documents independent Linux integration work; it is not an official upstream project or endorsed by the upstream maintainers.
 - Review the exact upstream commit's license before copying or modifying source code. Firmware and NVIDIA driver components have separate licensing/provenance considerations.
 - No project-wide license is declared for this documentation baseline pending a complete source and licensing review.
-
-## Current project status
-
-- [x] Record one reported dual-GPU Linux configuration.
-- [x] Document the host-side module configuration and reported verification output.
-- [ ] Independently verify upstream firmware requirements and exact file mapping.
-- [ ] Capture full boot logs and prove module load ordering on the tested host.
-- [ ] Add a tested, backup-preserving installer and rollback procedure.
-- [ ] Add reproducible before/after benchmarks.
-- [ ] Validate additional Linux distributions and kernel versions.
