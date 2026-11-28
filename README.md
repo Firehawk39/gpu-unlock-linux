@@ -135,8 +135,6 @@ The biggest gains appear in dense tensor-core matrix multiplication using FP16, 
 | RTX 3060 · Stable Diffusion 1.5 | 10.21 s | 7.72 s | **32% faster** |
 | RTX 3060 · Stable Diffusion XL | 17.62 s | 12.21 s | **44% faster** |
 | RTX 3060 · Z-Image Turbo INT8 | 10.36 s | 8.99 s | **15% faster** |
-| Dual RTX 3060 · LLM prompt processing | — | — | **about 1–3% faster** |
-| Dual RTX 3060 · LLM token generation | — | — | **approximately unchanged** |
 
 The improvement is workload- and precision-dependent. Dense GEMM benefits substantially, while quantized LLM generation often remains limited by memory bandwidth and data movement. The unlock does not increase VRAM capacity or PCIe bandwidth, and it does not make every compute path faster.
 
