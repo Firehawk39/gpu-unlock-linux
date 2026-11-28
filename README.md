@@ -22,6 +22,23 @@ options nvidia NVreg_EnableGpuFirmware=0
 
 The workaround described here uses standard host-side module configuration files instead.
 
+## Reported test hardware and software
+
+| Component | Reported configuration |
+|---|---|
+| Kernel | `6.12.113+deb13-amd64` (reported test environment) |
+| NVIDIA host driver | `550.163.01` |
+| CUDA reported by host driver | `12.4` |
+| NVIDIA GSP | Disabled using `NVreg_EnableGpuFirmware=0` |
+| GPU 0 | GeForce RTX 3080 Ti, 12 GB, GA102, PCI `0000:08:00.0`, device ID `0x2208` |
+| GPU 1 | GeForce RTX 3060, 12 GB, GA106, PCI `0000:09:00.0`, device ID `0x2504` |
+| CPU | AMD Ryzen 5 5600X |
+| Motherboard | ASRock X570 Taichi Razer Edition |
+| Memory | 64 GB DDR4 |
+
+This is a single-machine test record, not a compatibility matrix.
+
+
 ## How the reported workaround is configured
 
 Two files are used:
@@ -57,21 +74,6 @@ These versions are described as serving separate roles: the unlock module's earl
 
 This distinction should not be interpreted as a general compatibility guarantee. Confirm the exact firmware files, their intended role, and version requirements against the upstream source revision used for the build. The repository does not distribute those files. See [firmware handling](firmware/README.md).
 
-## Reported test hardware and software
-
-| Component | Reported configuration |
-|---|---|
-| Kernel | `6.12.113+deb13-amd64` (reported test environment) |
-| NVIDIA host driver | `550.163.01` |
-| CUDA reported by host driver | `12.4` |
-| NVIDIA GSP | Disabled using `NVreg_EnableGpuFirmware=0` |
-| GPU 0 | GeForce RTX 3080 Ti, 12 GB, GA102, PCI `0000:08:00.0`, device ID `0x2208` |
-| GPU 1 | GeForce RTX 3060, 12 GB, GA106, PCI `0000:09:00.0`, device ID `0x2504` |
-| CPU | AMD Ryzen 5 5600X |
-| Motherboard | ASRock X570 Taichi Razer Edition |
-| Memory | 64 GB DDR4 |
-
-This is a single-machine test record, not a compatibility matrix.
 
 ## Installation
 
