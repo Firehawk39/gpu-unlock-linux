@@ -1,4 +1,4 @@
-# Install and rollback
+# Host setup and rollback
 
 These are the host-side steps I recorded on my Debian 13 system with an RTX 3080 Ti and RTX 3060. The `gpu_unlock` module itself was built from the upstream [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) project; this repository does not contain the module.
 
