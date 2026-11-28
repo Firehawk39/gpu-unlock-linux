@@ -174,6 +174,27 @@ The biggest gains appear in dense tensor-core matrix multiplication using FP16, 
 | RTX 3060 12 GB (GA106) | BF16 GEMM, FP32 accumulation | 26.34–27.51 TFLOPS | 49.07–50.24 TFLOPS | **+83–86%** |
 | RTX 3060 12 GB (GA106) | TF32 GEMM | 13.19–13.71 TFLOPS | 23.96–24.72 TFLOPS | **+80–82%** |
 
+### Real-world AI workload speedups
+
+The upstream project also reports typical gains across common AI workloads. These figures provide context beyond the individual GPU benchmark runs below.
+
+Source: [Zagitta/gpu-unlock — What you get](https://github.com/Zagitta/gpu-unlock#what-you-get)
+
+| Workload | Typical reported speedup |
+|---|---:|
+| LLM prefill / prompt processing, FP16/BF16 or AWQ/GPTQ (vLLM, PyTorch, Transformers) | **+25–55%** |
+| Time to first token | **25–30% lower** |
+| LoRA and full fine-tuning in BF16 | **+25–50%** |
+| Image generation, FP16/BF16 (SDXL, SD 1.5, Krea, DiT models in ComfyUI) | **+30–55%** |
+| Video generation, BF16 compute (Wan 2.2) | **+15–20%** |
+| FlashAttention / SDPA kernels | **+50–60%** |
+| llama.cpp / Ollama with quantized GGUF | **0–15%, mostly at long context** |
+| LLM decode / token generation (memory-bound) | **No change** |
+| INT8, FP8 and INT4 models | **No change** |
+| Gaming and FP32 CUDA | **No change** |
+
+These are typical ranges reported across upstream compatibility reports, not results from my own machine or guarantees for every GPU and workload. Actual gains depend on GPU model, power limit, precision, model, batch size, software stack, and bottlenecks. The unlock primarily affects FP16/BF16/TF32 tensor operations with FP32 accumulation; memory-bound decode and precision paths outside that target may see little or no benefit.
+
 ### Application-level results
 
 | GPU / workload | Before | After | Gain |
