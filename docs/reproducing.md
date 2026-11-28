@@ -1,60 +1,47 @@
-# Quick installation and rollback
+# Install and rollback
 
-This is the short version of the setup recorded on my Debian 13 host (RTX 3080 Ti + RTX 3060). The module itself comes from [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock); build and install it for your running kernel using the upstream instructions first.
+These are the host-side steps I recorded on my Debian 13 system with an RTX 3080 Ti and RTX 3060. The `gpu_unlock` module itself was built from the upstream [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) project; this repository does not contain the module.
 
 ## Install
 
-1. Extract and stage the firmware required for your GPU family using the upstream firmware instructions. My GA10x setup used firmware from NVIDIA 610.43.03. See [firmware notes](../firmware/README.md).
-2. Create the module-load configuration:
+After building and installing the upstream module for the running kernel, I added:
 
-   `/etc/modules-load.d/gpu_unlock.conf`
+**`/etc/modules-load.d/gpu_unlock.conf`**
 
-   ```text
-   gpu_unlock
-   ```
+```text
+gpu_unlock
+```
 
-3. Create the modprobe configuration:
+**`/etc/modprobe.d/gpu_unlock.conf`**
 
-   `/etc/modprobe.d/gpu_unlock.conf`
+```text
+options gpu_unlock targets=all
+softdep nvidia pre: gpu_unlock
+```
 
-   ```text
-   options gpu_unlock targets=all
-   softdep nvidia pre: gpu_unlock
-   ```
+I also disabled NVIDIA GSP on the host with this module option:
 
-4. On my host, I also disabled NVIDIA GSP by adding this option to the NVIDIA modprobe configuration:
+```text
+options nvidia NVreg_EnableGpuFirmware=0
+```
 
-   ```text
-   options nvidia NVreg_EnableGpuFirmware=0
-   ```
-
-5. Rebuild the initramfs and reboot:
-
-   ```bash
-   sudo update-initramfs -u
-   sudo reboot
-   ```
-
-After reboot, check `nvidia-smi` and the kernel log:
+Then I rebooted and checked the result:
 
 ```bash
 nvidia-smi
 sudo journalctl -k -b --no-pager | grep -iE 'gpu_unlock|nvidia|firmware'
 ```
 
-The `softdep` line is a modprobe ordering hint, not a guarantee for every initramfs or module-loading path. This is the configuration I recorded, not a universal recipe; check the upstream instructions and your boot path before applying it.
+The `softdep` setting is a modprobe hint, not a guaranteed ordering mechanism for every boot path. Check the upstream instructions and your initramfs/module-loading path before applying this configuration to another system.
 
 ## Rollback
 
-Remove the two files created above and remove the GSP-disable option from the NVIDIA modprobe file where you added it:
+Remove the module-load file:
 
 ```bash
 sudo rm -f /etc/modules-load.d/gpu_unlock.conf
-sudo rm -f /etc/modprobe.d/gpu_unlock.conf
-sudo update-initramfs -u
-sudo reboot
 ```
 
-If you added the GSP option to a separate file, edit or remove that file too. The rollback above removes the host-side configuration; uninstall the `gpu_unlock` module and remove staged firmware using the uninstall/removal steps for the upstream version you installed.
+Remove the two `gpu_unlock` lines from `/etc/modprobe.d/gpu_unlock.conf` (or remove that file if it contains nothing else). Also remove the `NVreg_EnableGpuFirmware=0` option from the NVIDIA modprobe configuration where you added it. Then reboot.
 
-**Note:** These commands reflect my Debian/Ubuntu-style initramfs workflow. Other distributions may use a different initramfs command. Keep a recovery path available before changing boot-time module configuration.
+This reverses the host-side configuration shown above. Remove the installed module and staged firmware separately using the uninstall/removal instructions for the upstream version you built.
