@@ -44,4 +44,6 @@ sudo rm -f /etc/modules-load.d/gpu_unlock.conf
 
 Remove the two `gpu_unlock` lines from `/etc/modprobe.d/gpu_unlock.conf` (or remove that file if it contains nothing else). Also remove the `NVreg_EnableGpuFirmware=0` option from the NVIDIA modprobe configuration where you added it. Then reboot.
 
-This reverses the host-side configuration shown above. Remove the installed module and staged firmware separately using the uninstall/removal instructions for the upstream version you built.
+This reverses the host-side `gpu_unlock` configuration shown above. Remove the installed module and staged firmware separately using the uninstall/removal instructions for the upstream version you built.
+
+The host also has a separate [GPU power-limit script and Docker startup interlock](power-limits.md). Remove or disable that systemd service and Docker drop-in separately if you are reverting the complete host setup.
