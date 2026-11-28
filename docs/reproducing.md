@@ -32,7 +32,7 @@ nvidia-smi
 sudo journalctl -k -b --no-pager | grep -iE 'gpu_unlock|nvidia|firmware'
 ```
 
-The `softdep` setting is a modprobe hint, not a guaranteed ordering mechanism for every boot path. Check the upstream instructions and your initramfs/module-loading path before applying this configuration to another system.
+The `softdep` setting is a modprobe hint, not a guaranteed ordering mechanism for every boot path. The upstream README explicitly avoids `softdep nvidia pre:` because kmod honours only the first `softdep nvidia` line it reads; this can conflict with rules supplied by other packages. The setting above records my host configuration, not the upstream-recommended installation method. For a new deployment, follow the upstream initramfs-based instructions and verify your own module-loading path before applying any host-side configuration.
 
 ## Rollback
 
