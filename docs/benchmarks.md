@@ -11,6 +11,29 @@ I am keeping the distinction explicit. A successful unlock log proves that the m
 - Diffusion workloads using FP16/BF16 show meaningful but smaller gains, around **+32% to +44%** in the cited RTX 3060 report.
 - These figures are not a prediction for my exact system. The upstream reports use different drivers, CUDA/PyTorch versions, power limits, and test procedures.
 
+## Workload-level speedups reported upstream
+
+The upstream project also publishes typical speedup ranges for real AI workloads, beyond the individual GEMM and application measurements documented below. These are **upstream-reported reference ranges** drawn from user compatibility reports, not guarantees and not measurements from my dual-GPU host.
+
+Source: [Zagitta/gpu-unlock — What you get](https://github.com/Zagitta/gpu-unlock#what-you-get)
+
+| Workload | Typical reported speedup |
+|---|---:|
+| LLM prefill / prompt processing, FP16/BF16 or AWQ/GPTQ (vLLM, PyTorch, Transformers) | **+25–55%** |
+| Time to first token | **25–30% lower** |
+| LoRA and full fine-tuning in BF16 | **+25–50%** |
+| Image generation, FP16/BF16 (SDXL, SD 1.5, Krea, DiT models in ComfyUI) | **+30–55%** |
+| Video generation, BF16 compute (Wan 2.2) | **+15–20%** |
+| FlashAttention / SDPA kernels | **+50–60%** |
+| llama.cpp / Ollama with quantized GGUF | **0–15%, mostly at long context** |
+| LLM decode / token generation (memory-bound) | **No change** |
+| INT8, FP8 and INT4 models | **No change** |
+| Gaming and FP32 CUDA | **No change** |
+
+These workload-level ranges help explain where the unlocked tensor throughput can translate into application gains—and where it generally cannot. In particular, prompt processing and BF16 training can benefit from faster FP32-accumulation tensor paths, while quantized token generation is commonly constrained by memory bandwidth. INT8/FP8/INT4 paths and ordinary FP32 CUDA workloads are not expected to gain from this specific unlock.
+
+The upstream README describes these as typical results across compatibility reports. They are not a single controlled benchmark suite: GPU model, power limit, software stack, model, precision, batch size, and measurement method vary between reports. Treat the ranges as an indication of workload sensitivity, not as a promised uplift for every supported GPU.
+
 ## RTX 3080 Ti 12 GB — GA102
 
 **Source:** [Upstream compatibility report #170](https://github.com/Zagitta/gpu-unlock/issues/170)
