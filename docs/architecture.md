@@ -1,6 +1,6 @@
 # Architecture and boot-order considerations
 
-This document describes the host-side Linux integration reported for this repository. It is not an installer specification and does not prove every distribution follows the same boot path.
+This document describes the host-side Linux integration reported for this repository. It is not an installer specification and does not prove every distribution follows the same boot path. See the [host compatibility record](compatibility.md) for the exact recorded machine and evidence levels.
 
 ## Components
 
