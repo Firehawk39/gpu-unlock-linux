@@ -7,7 +7,7 @@
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
     <a href="docs/compatibility.md">Compatibility record</a> ·
-    <a href="docs/reproducing.md">Install &amp; rollback</a> ·
+    <a href="docs/reproducing.md">Host setup &amp; rollback</a> ·
     <a href="docs/power-limits.md">GPU power-limit failsafe</a> ·
     <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
     <a href="firmware/README.md">Firmware mapping</a> ·
