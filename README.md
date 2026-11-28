@@ -1,12 +1,17 @@
+<h1 align="center">gpu-unlock-linux</h1>
+
 <div align="center">
   <img src="assets/firehawk39-gpu-lab.svg" alt="Firehawk39 gpu-unlock-linux — dual-GPU Linux lab" width="100%">
   <p><strong>My notes from getting <a href="https://github.com/Zagitta/gpu-unlock">gpu-unlock</a> working in a dual-NVIDIA Linux setup.</strong></p>
   <p>
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
+    <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
     <a href="firmware/README.md">Firmware mapping</a>
   </p>
 </div>
+
+> This repository documents one owner-reported Linux integration. It does not contain the upstream kernel module, an installer, or a tested rollback utility.
 
 ---
 
@@ -117,6 +122,8 @@ No NVIDIA firmware blobs, driver packages, or compiled kernel modules are stored
 
 ## Performance benchmarks
 
+The detailed test environments, methodology and workload notes are in [the benchmark report](docs/benchmarks.md).
+
 The biggest gains appear in dense tensor-core matrix multiplication using FP16, BF16, and TF32 inputs with FP32 accumulation.
 
 | GPU | Workload | Before | After | Gain |
@@ -145,7 +152,7 @@ The improvement is workload- and precision-dependent. Dense GEMM benefits substa
 
 The kernel module and its firmware workflow come from [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock). This repository is my independent set of Linux integration notes and test observations; it is not an official upstream fork or an endorsement by the upstream maintainers.
 
-The upstream source identifies GPL-2.0-only licensing. I have not declared a project-wide license here because the source, documentation, and NVIDIA firmware have different licensing considerations. Check the relevant upstream notices before redistributing anything.
+The upstream kernel module is licensed separately from this repository’s original notes and assets. The root [LICENSE](LICENSE) applies only to original documentation and artwork authored for this repository; it does not relicense upstream code, NVIDIA firmware, driver packages, or other third-party material.
 
 ---
 
