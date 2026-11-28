@@ -1,6 +1,10 @@
 # Compatibility record
 
-This is a record of one reported host configuration, not a general hardware-support matrix. The upstream module's supported devices and requirements are defined by its own source and documentation.
+This file records one reported host configuration; it is not a general hardware-support matrix. For other NVIDIA users, start with the [reproduction guide](reproducing.md) and verify exact PCI IDs against the upstream source revision you intend to build. The upstream module's supported devices and requirements are defined by its own source and documentation.
+
+## Upstream device-family scope (not independently validated here)
+
+The upstream README describes RTX 30 / Ampere as stable, RTX 40 / Ada and RTX 20 / Turing as experimental, and RTX 50 / Blackwell as unsupported. These are upstream status labels, not test results from this repository. Exact PCI device IDs and per-device recipes must be checked in the pinned upstream source. Laptop power management and board-specific behaviour may introduce additional constraints.
 
 ## Host configuration recorded in this repository
 
@@ -35,4 +39,4 @@ Do not infer support for other GPUs, kernels, distributions, driver branches, fi
 
 Before adding another configuration, capture its exact PCI IDs, kernel, driver, firmware provenance, upstream source revision, build logs, boot logs and recovery procedure. Keep third-party benchmark reports separate from measurements taken on this machine.
 
-See [architecture and boot-order notes](architecture.md), [firmware handling](../firmware/README.md), and [benchmark methodology](benchmarks.md).
+See the [reproduction guide](reproducing.md), [architecture and boot-order notes](architecture.md), [firmware handling](../firmware/README.md), and [benchmark methodology](benchmarks.md).
