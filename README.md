@@ -28,6 +28,40 @@ This repository is where I'm documenting what I tried, what the machine reported
 
 > **Current state:** I have a working result recorded for my RTX 3080 Ti + RTX 3060 setup. The exact boot ordering still needs to be demonstrated from complete boot logs, and I have not yet turned the process into a tested installer.
 
+## Why I power-limit both GPUs
+
+I use fixed power limits as a **power-draw failsafe**, not as a way to make the GPUs slower for the sake of it. The goal is to keep the dual-GPU system inside a more controlled power and thermal envelope during long-running workloads.
+
+| GPU | Configured limit | Why this limit is useful |
+|---|---:|---|
+| RTX 3080 Ti 12 GB | **305 W** | Reduces the card's maximum permitted board-power draw below its stock power target, while retaining most of its available performance headroom. |
+| RTX 3060 12 GB | **125 W** | Places a tighter ceiling on the secondary GPU's power draw and heat output. |
+
+The limits provide a few practical benefits:
+
+- **Lower peak power draw:** each GPU has a defined upper power boundary instead of being allowed to boost toward its normal board-power limit.
+- **Less heat to remove:** lower electrical power at the card generally means less heat released into the case, which helps when both GPUs are operating together.
+- **More predictable combined load:** capping both cards makes total system power demand easier to plan around, particularly during sustained workloads.
+- **A more controlled operating point:** the GPUs can still boost dynamically below their configured limits; the cap only becomes a constraint when a card would otherwise exceed it.
+
+### Why this does not automatically reduce LLM performance
+
+A power limit is a ceiling, not a fixed power setting. It does not force a GPU to consume 305 W or 125 W, and it does not disable CUDA cores, reduce VRAM capacity, or change memory-bus width or bandwidth.
+
+A lot of LLM inference—especially token-by-token generation with quantized models—is often constrained more by moving model weights through VRAM than by peak tensor-compute throughput. If the workload is not pushing a GPU into its power limit, lowering the ceiling may have little or no measurable effect on generation speed. In that situation, the card can continue operating at the clocks and power level the workload actually needs.
+
+There is an important distinction between inference stages:
+
+- **Token generation / decode:** often memory-bandwidth-bound, so a moderate power cap may have little impact when the GPU is not power-constrained.
+- **Prompt processing / prefill:** can be more compute-intensive. Large batches or long prompts may hit the power ceiling, in which case clock speeds and throughput can decrease.
+- **Other compute-heavy workloads:** performance can drop if they would otherwise use more than the configured power budget.
+
+So I do not claim that these limits have zero performance cost for every model or workload. They are a deliberate trade-off: control peak power and heat while retaining useful LLM performance. The actual impact depends on model, quantization, context length, batch size, inference engine, and how heavily each GPU is loaded. I have not published a controlled before/after LLM benchmark for these exact power limits.
+
+The boot-time script reapplies the limits by GPU UUID, so the correct cap follows each card even if GPU enumeration order changes. The implementation and verification command are documented in [the power-limit notes](docs/power-limits.md).
+
+---
+
 ## Reproducing this on another NVIDIA system
 
 The host configuration below is only one data point. I have added a [documentation-first reproduction guide](docs/reproducing.md) showing the short host-side configuration I used and the corresponding manual rollback. The upstream project remains responsible for building and installing the module; these notes are not a universal installer.
