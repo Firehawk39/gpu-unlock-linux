@@ -46,4 +46,4 @@ Remove the two `gpu_unlock` lines from `/etc/modprobe.d/gpu_unlock.conf` (or rem
 
 This reverses the host-side `gpu_unlock` configuration shown above. Remove the installed module and staged firmware separately using the uninstall/removal instructions for the upstream version you built.
 
-The host also has a separate [GPU power-limit script and Docker startup interlock](power-limits.md). Remove or disable that systemd service and Docker drop-in separately if you are reverting the complete host setup.
+The host also has a separate [boot-time GPU power-limit failsafe](power-limits.md). Remove or disable its systemd service and script separately if you are reverting the complete host setup.
