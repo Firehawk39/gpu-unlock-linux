@@ -7,7 +7,8 @@
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
     <a href="docs/compatibility.md">Compatibility record</a> ·
-    <a href="docs/reproducing.md">Reproduction guide</a> ·
+    <a href="docs/reproducing.md">Install &amp; rollback</a> ·
+    <a href="docs/power-limits.md">Power limits &amp; Docker interlock</a> ·
     <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
     <a href="firmware/README.md">Firmware mapping</a> ·
     <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -49,7 +50,7 @@ Both cards are GA10x devices. The PCI addresses observed on this machine were `0
 
 ## What I changed
 
-The host-side configuration I used was small.
+The host-side configuration I used was small. The separate [GPU power-limit script and Docker startup interlock](docs/power-limits.md) apply 305 W to the RTX 3080 Ti and 125 W to the RTX 3060 before the mining container starts.
 
 **`/etc/modules-load.d/gpu_unlock.conf`**
 
@@ -70,7 +71,7 @@ I also had NVIDIA GSP disabled on the host:
 options nvidia NVreg_EnableGpuFirmware=0
 ```
 
-The intention was to request the unlock module during boot and have modprobe load it before NVIDIA when the NVIDIA module is loaded through a path that honours soft dependencies.
+The intention was to request the unlock module during boot and have modprobe load it before NVIDIA when the NVIDIA module is loaded through a path that honours soft dependencies. This is separate from the Docker power-limit interlock; that service orders the mining container after the power-limit script, not the NVIDIA kernel modules.
 
 **Important detail:** `softdep` is a modprobe hint, not a kernel-level ordering guarantee. It can be bypassed by direct module insertion, and a host-side config may be too late if NVIDIA is loaded from the initramfs. The logs I captured show the unlock activity; they do not, by themselves, prove every step of the boot ordering. I've documented that distinction in [the architecture notes](docs/architecture.md).
 
