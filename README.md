@@ -7,6 +7,7 @@
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
     <a href="docs/compatibility.md">Compatibility record</a> ·
+    <a href="docs/reproducing.md">Reproduction guide</a> ·
     <a href="docs/benchmarks.md">Detailed benchmark notes</a> ·
     <a href="firmware/README.md">Firmware mapping</a> ·
     <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -25,6 +26,10 @@ I wanted to experiment with [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-
 This repository is where I'm documenting what I tried, what the machine reported back, and the details that someone else would need to reproduce the setup. It is an integration write-up around the upstream project—not a separate implementation of the unlock module.
 
 > **Current state:** I have a working result recorded for my RTX 3080 Ti + RTX 3060 setup. The exact boot ordering still needs to be demonstrated from complete boot logs, and I have not yet turned the process into a tested installer.
+
+## Reproducing this on another NVIDIA system
+
+The host configuration below is only one data point. I have added a [documentation-first reproduction guide](docs/reproducing.md) covering hardware identification, upstream source pinning, baseline collection, installation references, boot verification and the evidence required for another user's report. It deliberately does not provide a universal installer or claim compatibility beyond the upstream project's documented device support.
 
 ## The machine
 
