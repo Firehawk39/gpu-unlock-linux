@@ -1,22 +1,56 @@
 # Firmware handling
 
-No NVIDIA firmware, driver package, or proprietary binary is distributed in this repository.
+This repository does not distribute NVIDIA firmware, driver packages, or compiled kernel modules.
 
-Operators must obtain any required files independently from a legitimate source and verify that their use complies with the applicable license and terms.
+## Reported GPU family mapping
+
+The two GPUs in the documented host map to the upstream **GA10x** family:
+
+| GPU | Architecture | PCI device ID | Upstream family |
+|---|---|---|---|
+| RTX 3080 Ti | GA102 | <code>0x2208</code> | GA10x |
+| RTX 3060 | GA106 | <code>0x2504</code> | GA10x |
+
+The current upstream family descriptor selects these assets:
+
+- SEC2 Booter: <code>booter_load_ga102.bin</code>
+- GSP firmware: <code>gsp_ga10x.bin</code>
+- GSP boot image: <code>gsp_boot_ga102.bin</code>
+- GSP boot descriptor: <code>gsp_boot_desc_ga102.bin</code>
+
+The upstream Makefile's 16-entry firmware list is a multi-family package inventory. It includes assets for GA100, GA10x, AD10x, and TU10x; it does not mean every GPU uses all 16 files.
+
+These names are based on upstream <code>main</code> as inspected when this note was written. Pin and inspect the exact upstream commit used by a deployment before relying on the mapping.
+
+References:
+- [Upstream Makefile](https://github.com/Zagitta/gpu-unlock/blob/main/Makefile)
+- [Upstream firmware README](https://github.com/Zagitta/gpu-unlock/blob/main/firmware/README.md)
+- [Upstream recipes and GPU-family table](https://github.com/Zagitta/gpu-unlock/blob/main/kernel/gpu_unlock/recipes.c)
+
+## Version and provenance
+
+The author reports using firmware extracted from NVIDIA version <code>610.43.03</code> while the host NVIDIA driver remained at <code>550.163.01</code>. The upstream Makefile currently pins <code>NV := 610.43.03</code> and stages firmware under:
+
+~~~text
+/usr/lib/firmware/gpu-unlock/610.43.03/
+~~~
+
+This does not establish broad compatibility between arbitrary firmware and driver versions.
 
 ## Deployment record
 
-For each tested setup, document locally:
+For each tested deployment, record locally:
 
-- Firmware/driver version
-- Original source or package provenance
-- Exact file names required
+- Exact upstream Git commit
+- Firmware input version and source/package provenance
+- Required generated filenames
 - SHA-256 checksums
-- Destination path and ownership/permissions
-- Which component consumes each file
+- Destination path and file permissions
+- Kernel release and NVIDIA host-driver version
+- Which GPU family consumes each asset
 
-Do not commit firmware blobs, NVIDIA driver archives, extracted proprietary files, or local firmware staging directories. The repository's `.gitignore` helps avoid accidental additions, but it is not a substitute for checking the staged diff and Git history before pushing.
+Do not publish proprietary firmware blobs, NVIDIA driver archives, generated assets, or local staging directories. <code>.gitignore</code> is a convenience, not a substitute for checking staged changes and Git history.
 
-## Do not use unverified mirrors
+## Licensing
 
-Do not download firmware from random file hosts or mirrors merely because a filename matches. Verify provenance and integrity before staging files on a production host.
+The upstream firmware notice explains that NVIDIA firmware has separate licensing from the open-source module. Preserve relevant NVIDIA license and upstream notices when generating or packaging assets. Do not assume the kernel module's source license grants redistribution rights for firmware.
