@@ -29,7 +29,7 @@ This repository is where I'm documenting what I tried, what the machine reported
 
 ## Reproducing this on another NVIDIA system
 
-The host configuration below is only one data point. I have added a [documentation-first reproduction guide](docs/reproducing.md) covering hardware identification, upstream source pinning, baseline collection, installation references, boot verification and the evidence required for another user's report. It deliberately does not provide a universal installer or claim compatibility beyond the upstream project's documented device support.
+The host configuration below is only one data point. I have added a [documentation-first reproduction guide](docs/reproducing.md) showing the short host-side configuration I used and the corresponding manual rollback. The upstream project remains responsible for building and installing the module; these notes are not a universal installer.
 
 ## The machine
 
@@ -105,7 +105,7 @@ These are observations from my machine, not independently reproduced results or 
 
 ## Firmware: the version split
 
-One detail worth calling out: I used firmware extracted from NVIDIA **610.43.03**, while the installed host driver was **550.163.01**. The upstream Makefile currently pins the firmware input to 610.43.03 and stages generated files under:
+One detail worth calling out: I used firmware extracted from NVIDIA **610.43.03**, while the installed host driver was **550.163.01**. The upstream Makefile at the reviewed revision pins the firmware input to 610.43.03 and stages generated files under:
 
 ```text
 /usr/lib/firmware/gpu-unlock/610.43.03/
@@ -122,15 +122,15 @@ gsp_boot_desc_ga102.bin
 
 The upstream Makefile's 16-file list covers several GPU families; it does not mean both of my cards use every file. I checked the family mapping against the upstream source, but deployments should pin the exact upstream commit rather than assume the moving `main` branch will always match.
 
-- [Upstream Makefile](https://github.com/Zagitta/gpu-unlock/blob/main/Makefile)
-- [Upstream firmware documentation](https://github.com/Zagitta/gpu-unlock/blob/main/firmware/README.md)
+- [Upstream Makefile](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/Makefile)
+- [Upstream firmware documentation](https://github.com/Zagitta/gpu-unlock/blob/7eb51bccae0a0b7e599e084d971170e9a1e82d0c/firmware/README.md)
 - [My firmware notes](firmware/README.md)
 
 No NVIDIA firmware blobs, driver packages, or compiled kernel modules are stored in this repository. Firmware and driver redistribution have separate licensing terms.
 
 ## Performance benchmarks
 
-The detailed test environments, methodology and workload notes are in [the benchmark report](docs/benchmarks.md).
+The figures below are **third-party upstream reference results**, not measurements from my own machine. The detailed test environments, methodology and source reports are in [the benchmark report](docs/benchmarks.md).
 
 The biggest gains appear in dense tensor-core matrix multiplication using FP16, BF16, and TF32 inputs with FP32 accumulation.
 
