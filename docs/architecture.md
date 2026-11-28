@@ -1,6 +1,6 @@
 # Architecture and boot-order considerations
 
-This document records the integration model used in the initial UmbrelOS deployment. It is descriptive, not an installer guide. Validate every step against the exact target kernel, NVIDIA driver, and boot process.
+This document records a Linux integration model for the upstream gpu-unlock module. It is descriptive, not an installer guide. Validate every step against the exact target kernel, NVIDIA driver, and boot process.
 
 ## Components
 
