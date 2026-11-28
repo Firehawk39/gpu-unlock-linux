@@ -24,6 +24,8 @@ softdep nvidia pre: gpu_unlock
 
 The first file asks systemd's module-loading service to load the module. The second passes the module parameter and asks modprobe to load <code>gpu_unlock</code> before <code>nvidia</code> when that load path honors soft dependencies.
 
+**Upstream compatibility warning:** the current upstream README explicitly avoids a <code>softdep nvidia pre:</code> rule. Its documentation notes that kmod honours only the first <code>softdep nvidia</code> line it reads, so this setting can conflict with rules installed by other packages. The rule above records what I used on this host; it should not be treated as the upstream-recommended installation method. For a new deployment, follow the upstream initramfs integration instructions and validate the actual boot path.
+
 ## GPU power-limit failsafe
 
 The host also runs `nvidia-power-limits.service` at boot. It invokes a UUID-based script that enables persistence mode and applies 305 W to the RTX 3080 Ti and 125 W to the RTX 3060. These limits act as a power-draw failsafe and are independent of the `gpu_unlock`/NVIDIA module-loading relationship. See [GPU power limits](power-limits.md).
