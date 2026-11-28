@@ -1,0 +1,33 @@
+# Kernel module and build outputs
+*.ko
+*.o
+*.mod
+*.mod.c
+*.symvers
+Module.symvers
+modules.order
+.*.cmd
+
+# Local firmware and proprietary driver payloads
+firmware/**/*.bin
+firmware/**/*.elf
+firmware/**/*.img
+firmware/**/*.fw
+firmware-local/
+610.43.03/
+
+# Build/package output
+build/
+dist/
+*.deb
+*.rpm
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local environment files
+.env
+.env.*
+!.env.example
