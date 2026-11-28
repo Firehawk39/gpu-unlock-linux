@@ -4,6 +4,7 @@
   <p>
     <a href="https://github.com/Firehawk39">Firehawk39</a> ·
     <a href="docs/architecture.md">Boot &amp; module notes</a> ·
+    <a href="docs/benchmarks.md">Before/after benchmarks</a> ·
     <a href="firmware/README.md">Firmware mapping</a>
   </p>
 </div>
@@ -114,11 +115,27 @@ The upstream Makefile's 16-file list covers several GPU families; it does not me
 
 No NVIDIA firmware blobs, driver packages, or compiled kernel modules are stored in this repository. Firmware and driver redistribution have separate licensing terms.
 
-## Performance notes
+## Performance: what the benchmarks actually show
 
-I noticed better throughput in some compute-heavy workloads, particularly LLM prompt processing, diffusion, and LoRA/QLoRA work. I did **not** see an obvious improvement in single-stream autoregressive token generation.
+The strongest gains reported upstream are in dense FP16/BF16/TF32 matrix multiplication with FP32 accumulation—not in every AI workload.
 
-The 25–55% prompt-processing improvement I observed in some runs is an informal result, not a benchmark claim. I have not published a controlled before/after benchmark with fixed models, quantization, context lengths, batch sizes, commands, and repeated measurements. Treat that number as a lead to investigate, not a guaranteed uplift.
+| Reference GPU | Workload | Before | After | Reported change |
+|---|---|---:|---:|---:|
+| RTX 3080 Ti 12 GB (GA102) | FP16 GEMM, FP32 accumulation | 76.14 TFLOPS | 135.31 TFLOPS | +78% |
+| RTX 3080 Ti 12 GB (GA102) | BF16 GEMM, FP32 accumulation | 76.53 TFLOPS | 134.83 TFLOPS | +76% |
+| RTX 3080 Ti 12 GB (GA102) | TF32 GEMM | 38.94 TFLOPS | 71.13 TFLOPS | +83% |
+| RTX 3060 12 GB (GA106) | FP16 GEMM, FP32 accumulation | 26.26–27.53 TFLOPS | 48.09–49.03 TFLOPS | +75–87% |
+| RTX 3060 12 GB (GA106) | BF16 GEMM, FP32 accumulation | 26.34–27.51 TFLOPS | 49.07–50.24 TFLOPS | +78–91% |
+
+Those are third-party upstream compatibility reports, not measurements from my own machine: [RTX 3080 Ti report #170](https://github.com/Zagitta/gpu-unlock/issues/170) and [RTX 3060 report #234](https://github.com/Zagitta/gpu-unlock/issues/234).
+
+The application-level picture is more nuanced. The RTX 3060 report measured **32% faster SD 1.5** and **44% faster SDXL** generation, but only **15%** on an INT8 image workflow. A separate dual-RTX-3060 report saw just **about 1–3% more llama.cpp prompt-processing throughput** and effectively no token-generation gain. That report is especially useful context for quantized GGUF workloads: [dual-GPU report #202](https://github.com/Zagitta/gpu-unlock/issues/202).
+
+The reason for the gap is that the unlock changes a specific tensor-compute path. It does not double memory bandwidth, PCIe throughput, or every precision mode. Dense GEMM can therefore approach a 2× gain while end-to-end inference remains limited by memory traffic, PCIe transfers, quantized kernels, or CPU-side work.
+
+I have not published a controlled before/after benchmark from my own RTX 3080 Ti + RTX 3060 host. The earlier 25–55% figure I mentioned came from informal runs without enough preserved test details to defend it as a measured result. I have left it out rather than present it as verified data.
+
+**Full benchmark methodology, environment details, control tests, and interpretation:** [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Can you install it from this repository?
 
@@ -127,15 +144,6 @@ Not yet—and I don't want to pretend otherwise.
 This repository currently documents my host configuration and observations. It does not ship an installer or a tested rollback script. For the module build, firmware extraction, supported-device details, and the current installation procedure, follow the [upstream gpu-unlock project](https://github.com/Zagitta/gpu-unlock).
 
 Before trying to reproduce my setup, check the GPU support in the exact upstream revision, build for your running kernel, verify the firmware files and their provenance, back up existing module configuration, and make sure you have a recovery route if the machine fails to boot.
-
-## Things I still want to verify
-
-These are genuine gaps in my testing—not claims that the project is broken:
-
-- Capture the complete boot log and prove exactly when `gpu_unlock` runs relative to NVIDIA module loading.
-- Turn the current manual configuration into a backup-preserving installer and rollback, then test both.
-- Run repeatable before/after benchmarks and publish the commands and workload details.
-- Test additional kernel versions and Linux distributions.
 
 ## A note on scope and credit
 
