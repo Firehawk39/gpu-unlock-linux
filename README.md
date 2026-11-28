@@ -140,14 +140,6 @@ The biggest gains appear in dense tensor-core matrix multiplication using FP16, 
 
 The improvement is workload- and precision-dependent. Dense GEMM benefits substantially, while quantized LLM generation often remains limited by memory bandwidth and data movement. The unlock does not increase VRAM capacity or PCIe bandwidth, and it does not make every compute path faster.
 
-## Can you install it from this repository?
-
-Not yet—and I don't want to pretend otherwise.
-
-This repository currently documents my host configuration and observations. It does not ship an installer or a tested rollback script. For the module build, firmware extraction, supported-device details, and the current installation procedure, follow the [upstream gpu-unlock project](https://github.com/Zagitta/gpu-unlock).
-
-Before trying to reproduce my setup, check the GPU support in the exact upstream revision, build for your running kernel, verify the firmware files and their provenance, back up existing module configuration, and make sure you have a recovery route if the machine fails to boot.
-
 ## A note on scope and credit
 
 The kernel module and its firmware workflow come from [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock). This repository is my independent set of Linux integration notes and test observations; it is not an official upstream fork or an endorsement by the upstream maintainers.
