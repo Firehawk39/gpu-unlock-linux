@@ -1,203 +1,243 @@
+<div align="center">
+
 # gpu-unlock-linux
-## GRUB-less / initramfs-independent Linux integration
 
-A Linux integration guide for [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock), documenting a reported working configuration on a dual-GPU Linux server.
+**A Linux integration study for NVIDIA GPU Tensor Core speed-selector unlocking.**
 
-The goal of this deployment was to run the upstream GPU unlock sequence at boot without manually editing GRUB configuration or rebuilding the initramfs, while retaining the host's NVIDIA 550.163.01 driver configuration.
+Documenting a reported dual-GPU setup using the upstream [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) project.
 
-> **Status: experimental and hardware-specific.** The configuration and logs below are reported from one machine. They do not establish general compatibility with other Linux distributions, kernels, NVIDIA drivers, motherboards, or GPUs. This repository is an independent integration/documentation project, not an official upstream fork or endorsement.
+[![Linux](https://img.shields.io/badge/platform-Linux-333?logo=linux&logoColor=white)](https://kernel.org/)
+[![NVIDIA](https://img.shields.io/badge/GPU-NVIDIA-76B900?logo=nvidia&logoColor=white)](https://www.nvidia.com/)
+[![Status](https://img.shields.io/badge/status-experimental-orange)](#scope-and-status)
+[![Documentation](https://img.shields.io/badge/project-documentation-blue)](#)
 
-> **Firmware and binary policy:** Proprietary NVIDIA firmware files and compiled `.ko` modules are intentionally not included. Build the module locally against the target kernel and obtain any required firmware independently from a legitimate source. Do not commit firmware blobs, NVIDIA driver packages, or prebuilt kernel modules.
+</div>
 
-## Why this integration exists
+---
 
-The upstream `gpu-unlock` project targets NVIDIA GPU initialization and Tensor Core speed-selector configuration. Its conventional setup may involve arranging for the module and its firmware to be available early in boot.
+> [!WARNING]
+> **Experimental, hardware-specific documentation.** Results are author-reported from one machine, are not independently reproduced, and do not establish general compatibility. This repository does not provide a tested installer.
 
-The desired approach is to avoid manual GRUB or initramfs modification on a headless Linux system, using standard host-side module configuration. The reported host used the stock NVIDIA 550.163.01 driver with GSP disabled through:
+## Contents
 
-```text
-/etc/modprobe.d/nvidia-disable-gsp.conf
-options nvidia NVreg_EnableGpuFirmware=0
-```
+- [Overview](#overview)
+- [Scope and status](#scope-and-status)
+- [How the reported setup is arranged](#how-the-reported-setup-is-arranged)
+- [Reported test system](#reported-test-system)
+- [Firmware requirements](#firmware-requirements)
+- [Reported verification](#reported-verification)
+- [Performance observations](#performance-observations)
+- [Installation status](#installation-status)
+- [Recovery and removal](#recovery-and-removal)
+- [Limitations](#limitations)
+- [Attribution and licensing](#attribution-and-licensing)
 
-The workaround described here uses standard host-side module configuration files instead.
+## Overview
 
-## Reported test hardware and software
+This repository documents a host-side Linux integration experiment around [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock).
+
+The reported configuration aimed to run the unlock module during boot without manually editing GRUB configuration or rebuilding the initramfs, while retaining the host NVIDIA driver version **550.163.01**.
+
+This repository contains documentation, not a replacement implementation of the upstream kernel module. The upstream project remains the source of the module, firmware extraction process, supported-device table, and official installation guidance.
+
+## Scope and status
+
+| Item | State |
+|---|---|
+| Dual-GPU host configuration documented | Author-reported |
+| Host-side module configuration documented | Yes |
+| Kernel log and register observations recorded | Author-reported |
+| Upstream firmware family mapping checked | GA10x mapping documented |
+| Boot ordering independently proven | Not yet |
+| Reproducible performance benchmark published | No |
+| Automated installer and rollback tested | No |
+| Additional distributions and kernels validated | No |
+
+## How the reported setup is arranged
+
+The reported host used two configuration files.
+
+**1. <code>/etc/modules-load.d/gpu_unlock.conf</code>**
+
+~~~text
+gpu_unlock
+~~~
+
+This asks systemd's module-loading service to load the module during boot.
+
+**2. <code>/etc/modprobe.d/gpu_unlock.conf</code>**
+
+~~~text
+options gpu_unlock targets=all
+softdep nvidia pre: gpu_unlock
+~~~
+
+This passes the <code>targets=all</code> module option and asks modprobe to load <code>gpu_unlock</code> before <code>nvidia</code> when the NVIDIA module is loaded through a path that honors soft dependencies.
+
+> [!IMPORTANT]
+> <code>softdep</code> is a modprobe hint, not a kernel-level ordering guarantee. It may not control direct module insertion, and host-side configuration may be too late if NVIDIA modules are loaded from the initramfs. The reported post-boot logs show unlock activity, but do not prove the complete module-load sequence. See [architecture and boot-order notes](docs/architecture.md).
+
+### Intended boot flow
+
+~~~mermaid
+flowchart TD
+    A[Linux boot] --> B[systemd-modules-load reads modules-load.d]
+    B --> C[Request gpu_unlock module]
+    C --> D[modprobe supplies targets=all]
+    D --> E[Unlock module initializes supported GPUs]
+    E --> F[NVIDIA host driver initializes]
+    F --> G[Verify with dmesg and nvidia-smi]
+~~~
+
+This is the intended host-side flow, not proof that every boot path follows it.
+
+## Reported test system
 
 | Component | Reported configuration |
 |---|---|
-| Kernel | `6.12.113+deb13-amd64` (reported test environment) |
-| NVIDIA host driver | `550.163.01` |
-| CUDA reported by host driver | `12.4` |
-| NVIDIA GSP | Disabled using `NVreg_EnableGpuFirmware=0` |
-| GPU 0 | GeForce RTX 3080 Ti, 12 GB, GA102, PCI `0000:08:00.0`, device ID `0x2208` |
-| GPU 1 | GeForce RTX 3060, 12 GB, GA106, PCI `0000:09:00.0`, device ID `0x2504` |
+| Kernel | <code>6.12.113+deb13-amd64</code> |
+| NVIDIA host driver | <code>550.163.01</code> |
+| CUDA reported by host driver | <code>12.4</code> |
+| NVIDIA GSP | Disabled with <code>NVreg_EnableGpuFirmware=0</code> |
+| GPU 0 | GeForce RTX 3080 Ti · 12 GB · GA102 · PCI <code>0000:08:00.0</code> · device ID <code>0x2208</code> |
+| GPU 1 | GeForce RTX 3060 · 12 GB · GA106 · PCI <code>0000:09:00.0</code> · device ID <code>0x2504</code> |
 | CPU | AMD Ryzen 5 5600X |
 | Motherboard | ASRock X570 Taichi Razer Edition |
 | Memory | 64 GB DDR4 |
 
-This is a single-machine test record, not a compatibility matrix.
+The reported host NVIDIA GSP setting was:
 
-## How the reported workaround is configured
+~~~text
+options nvidia NVreg_EnableGpuFirmware=0
+~~~
 
-Two files are used:
+This is one test host, not a compatibility matrix.
 
-**1. `/etc/modules-load.d/gpu_unlock.conf`**
+## Firmware requirements
 
-Requests that systemd load the module during boot:
+The author reports staging firmware extracted from NVIDIA **610.43.03**, while the host NVIDIA driver remained at **550.163.01**. The upstream Makefile pins its firmware input version to 610.43.03 and stages generated assets under:
 
-```text
-gpu_unlock
-```
+~~~text
+/usr/lib/firmware/gpu-unlock/610.43.03/
+~~~
 
-**2. `/etc/modprobe.d/gpu_unlock.conf`**
+Both reported GPUs map to the **GA10x** family in the upstream source:
 
-Passes the module parameter and declares a modprobe soft dependency:
+| GPU | Architecture | Device ID | Upstream family |
+|---|---|---|---|
+| RTX 3080 Ti | GA102 | <code>0x2208</code> | GA10x |
+| RTX 3060 | GA106 | <code>0x2504</code> | GA10x |
 
-```text
-options gpu_unlock targets=all
-softdep nvidia pre: gpu_unlock
-```
+The four GA10x firmware assets listed by the upstream package are:
 
-The intended effect of the soft dependency is to request `gpu_unlock` before `nvidia` when the NVIDIA module is loaded through a modprobe path that honors this configuration.
+~~~text
+booter_load_ga102.bin
+gsp_ga10x.bin
+gsp_boot_ga102.bin
+gsp_boot_desc_ga102.bin
+~~~
 
-**Important boot-order qualification:** `softdep` is a modprobe dependency hint, not an unconditional kernel-level guarantee that the module will run immediately before every NVIDIA device bind. It may not govern a load path that bypasses modprobe, and host-side configuration may be too late if NVIDIA modules are loaded from an initramfs. The successful log excerpt below demonstrates unlock activity on the reported machine; it does not, by itself, prove every detail of the boot loader path. Verify the actual sequence on the target system before relying on it.
+The upstream Makefile's 16-file inventory covers multiple GPU families; it does not mean every card consumes all 16 files. Confirm this mapping against the exact upstream commit used for deployment. See the upstream [Makefile](https://github.com/Zagitta/gpu-unlock/blob/main/Makefile), [firmware notes](https://github.com/Zagitta/gpu-unlock/blob/main/firmware/README.md), and this repository's [firmware handling notes](firmware/README.md).
 
-See [architecture and boot-order notes](docs/architecture.md).
+> [!CAUTION]
+> No NVIDIA firmware, driver package, or compiled kernel module is included here. Obtain inputs from a legitimate source, preserve their license notices, and verify provenance and checksums. Do not upload proprietary firmware or prebuilt <code>.ko</code> files.
 
-## Why the unlock firmware version differs from the host driver
+The firmware version and host driver version serve different roles in the reported configuration. Their coexistence is not a general compatibility guarantee.
 
-The author's reported setup used firmware extracted from NVIDIA version `610.43.03` for the unlock module while leaving the host NVIDIA driver at `550.163.01`.
+## Reported verification
 
-These versions are described as serving separate roles: the unlock module's early initialization path uses its staged firmware, while the regular host NVIDIA driver subsequently manages the GPUs. The host driver was configured with `NVreg_EnableGpuFirmware=0`.
+The author reports checking the system after reboot with:
 
-This distinction should not be interpreted as a general compatibility guarantee. Confirm the exact firmware files, their intended role, and version requirements against the upstream source revision used for the build. The repository does not distribute those files. See [firmware handling](firmware/README.md).
-
-## Installation
-
-### Prerequisites
-
-- Root or `sudo` SSH access.
-- Build tools such as `make` and `gcc`.
-- Kernel headers/build tree matching the active kernel at `/lib/modules/$(uname -r)/build`.
-- The upstream `gpu-unlock` source, checked out at a known commit.
-- Required firmware obtained and extracted independently, with its provenance and integrity verified.
-- A recovery path that does not depend on the GPUs being available.
-
-Do not proceed if the kernel build tree does not match `uname -r`.
-
-### 1. Build and install the module
-
-Run the upstream module build from its source directory, following the instructions for the exact revision you checked out:
-
-```bash
-make clean
-make
-
-sudo install -d /lib/modules/$(uname -r)/extra
-sudo install -m 0644 gpu_unlock.ko /lib/modules/$(uname -r)/extra/gpu_unlock.ko
-sudo depmod -a
-```
-
-If the upstream revision uses different build instructions or output paths, follow those instructions rather than assuming these commands apply unchanged.
-
-### 2. Stage firmware locally
-
-The reported setup used a dedicated directory so the files did not need to be placed in the normal NVIDIA firmware directory:
-
-```bash
-sudo install -d /usr/lib/firmware/gpu-unlock/610.43.03
-sudo install -m 0644 /path/to/extracted-610.43.03/*.bin \
-  /usr/lib/firmware/gpu-unlock/610.43.03/
-```
-
-The author reports using 16 `.bin` files. Verify the exact required filenames and count against the upstream revision you are building; a count of 16 alone does not establish that the correct files are present.
-
-```bash
-find /usr/lib/firmware/gpu-unlock/610.43.03 -maxdepth 1 -type f -name '*.bin' -printf '%f\n' | sort
-```
-
-Do not download firmware from unverified mirrors or commit it to this repository.
-
-### 3. Configure module loading
-
-```bash
-printf 'gpu_unlock\n' | sudo tee /etc/modules-load.d/gpu_unlock.conf
-
-sudo tee /etc/modprobe.d/gpu_unlock.conf >/dev/null <<'EOF'
-options gpu_unlock targets=all
-softdep nvidia pre: gpu_unlock
-EOF
-```
-
-Before rebooting, inspect the files and check for conflicting module configuration. These settings are the reported configuration, not a universal recipe for every Linux boot path.
-
-### 4. Reboot only with a recovery path
-
-A reboot is required for a cold-start test. On a remote/headless host, do not reboot until you have confirmed out-of-band or other recovery access and have backed up the original configuration.
-
-## Verification reported by the author
-
-After reboot, the author checked:
-
-```bash
+~~~bash
 sudo dmesg | grep -i gpu_unlock
 nvidia-smi
-```
+~~~
 
-### Reported register transition
+### Register transition reported by the author
 
-| GPU | PCI address | Reported stock values | Reported unlocked values | Reported result |
-|---|---|---|---|---|
-| RTX 3080 Ti | `0000:08:00.0` | `ss0=0x13564126 ss1=0x7` | `ss0=0x88888888 ss1=0x8` | `stage=flr`, `ret=0`, unlocked |
-| RTX 3060 | `0000:09:00.0` | `ss0=0x10440021 ss1=0x4` | `ss0=0x88888888 ss1=0x8` | `stage=flr`, `ret=0`, unlocked |
+| GPU | PCI address | Before | After |
+|---|---|---|---|
+| RTX 3080 Ti | <code>0000:08:00.0</code> | <code>ss0=0x13564126 ss1=0x7</code> | <code>ss0=0x88888888 ss1=0x8</code> |
+| RTX 3060 | <code>0000:09:00.0</code> | <code>ss0=0x10440021 ss1=0x4</code> | <code>ss0=0x88888888 ss1=0x8</code> |
 
-### Reported kernel log excerpt
+<details>
+<summary>Expand reported dmesg output</summary>
 
-```text
+~~~text
 [   12.468376] pci 0000:09:00.0: gpu_unlock: stage=host ss0=0x88888888 ss1=0x8 plm_feat=0xffffffff plm_wpr_cfg=0xfffff0ff
 [   12.470647] pci 0000:08:00.0: gpu_unlock: stage=host ss0=0x88888888 ss1=0x8 plm_feat=0xffffffff plm_wpr_cfg=0xfffff0ff
 [   12.860003] pci 0000:09:00.0: gpu_unlock: stage=handoff ret=0 state=4 retained=0 pages=0/20606 cleanup=0
 [   12.860009] pci 0000:09:00.0: gpu_unlock: unlocked
 [   12.969930] pci 0000:08:00.0: gpu_unlock: stage=handoff ret=0 state=4 retained=0 pages=0/20606 cleanup=0
 [   12.969936] pci 0000:08:00.0: gpu_unlock: unlocked
-```
+~~~
 
-The author reports that `nvidia-smi` subsequently showed both GPUs operating under host driver `550.163.01`, with 24 GiB combined VRAM and idle temperatures of approximately 31°C and 36°C.
+</details>
 
-These are author-supplied test observations. They are not independently reproduced or a substitute for collecting the full boot log, module state, and exact upstream commit.
+The author also reports that <code>nvidia-smi</code> showed both GPUs under host driver <code>550.163.01</code>, with 24 GiB combined VRAM and idle temperatures around 31°C and 36°C.
+
+These are reported observations, not independently reproduced results. Full boot logs, module state, and the exact upstream source revision are still needed to establish boot ordering and reproducibility.
 
 ## Performance observations
 
-The author reports improvements in compute-bound workloads such as LLM prompt processing, diffusion, and LoRA/QLoRA training, with no obvious improvement in single-stream autoregressive token generation.
+The author reports better throughput in some compute-heavy workloads, including LLM prompt processing, diffusion, and LoRA/QLoRA training. No obvious improvement was observed in single-stream autoregressive token generation.
 
-A previously observed 25–55% prompt-processing improvement is **anecdotal and workload-dependent**, not a benchmark guarantee. No reproducible benchmark dataset or methodology is currently included. Results can vary with model, quantization, context length, batch size, GPU split, software stack, and whether the workload is actually Tensor Core compute-bound.
+A previously observed **25–55% prompt-processing improvement** is anecdotal and workload-dependent. This repository does not contain a reproducible before/after benchmark. Do not treat that range as a general performance promise.
 
-If publishing benchmark claims, include before/after measurements, exact commands, model and quantization, context/batch settings, software versions, and repeated runs.
+A useful benchmark report should include GPU assignment, model, quantization, context length, batch size, software versions, exact commands, warm-up procedure, and repeated measurements.
 
-## Updates and rollback
+## Installation status
 
-### Distribution and kernel updates
+**There is no tested one-command installer in this repository.** The upstream project maintains its own build, firmware-generation, packaging, and initramfs integration workflow. Start with the upstream [installation instructions](https://github.com/Zagitta/gpu-unlock#how-to-install) and read its current documentation before changing a production host.
 
-OS or kernel updates may replace modules, change kernel ABI, alter module-loading behavior, or overwrite system configuration. After every update, verify the active kernel, module file, firmware files, configuration, and boot logs. Rebuild the module against the new kernel when required.
+The host-side configuration described here is a record of one reported setup—not a validated replacement for upstream installation on arbitrary Linux systems. Do not assume that copying the two configuration files guarantees early execution.
 
-### Removing this integration
+Before attempting this configuration on another machine:
 
-The following commands illustrate removal of the files created by this guide. **Do not run them blindly** if you had pre-existing files at these paths or have since modified them for another purpose. Restore any backups first.
+1. Confirm that the GPU device IDs and architecture are supported by the exact upstream revision.
+2. Build against the active kernel and verify module metadata.
+3. Verify firmware inputs, generated files, provenance, and checksums.
+4. Back up existing module configuration.
+5. Establish out-of-band recovery access before rebooting.
+6. Capture the full boot log and prove module load order.
 
-```bash
-sudo rm -f /etc/modprobe.d/gpu_unlock.conf
-sudo rm -f /etc/modules-load.d/gpu_unlock.conf
-sudo rm -f /lib/modules/$(uname -r)/extra/gpu_unlock.ko
-sudo rm -rf /usr/lib/firmware/gpu-unlock
-sudo depmod -a
-```
+## Recovery and removal
 
-Then perform a controlled shutdown. The author recommends a full cold power-off rather than relying on a warm reboot to reset GPU state. Treat this as a recovery precaution based on the reported setup, not a universal hardware guarantee.
+Do not remove files blindly if they existed before this integration or have since been repurposed. Restore backups and confirm each path first.
 
-## Licensing and attribution
+For a host where these files were created solely for this experiment, the reported paths are:
 
-- Original kernel module and research: [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock).
-- This repository documents independent Linux integration work; it is not an official upstream project or endorsed by the upstream maintainers.
-- Review the exact upstream commit's license before copying or modifying source code. Firmware and NVIDIA driver components have separate licensing/provenance considerations.
-- No project-wide license is declared for this documentation baseline pending a complete source and licensing review.
+~~~text
+/etc/modprobe.d/gpu_unlock.conf
+/etc/modules-load.d/gpu_unlock.conf
+/lib/modules/<kernel-release>/extra/gpu_unlock.ko
+/usr/lib/firmware/gpu-unlock/
+~~~
+
+A controlled rollback should remove only files installed for this integration, run <code>depmod -a</code>, and follow a recovery procedure tested on the target host. The author recommends a full cold power-off after removing the module as a precaution based on the reported setup; it is not a universal hardware guarantee.
+
+## Limitations
+
+- One reported dual-GPU system only.
+- No independent reproduction of the reported boot sequence.
+- No verified automated installer or backup-preserving rollback script.
+- No reproducible benchmark dataset.
+- No cross-distribution or cross-kernel validation.
+- No guarantee that host-side <code>softdep</code> controls module order on every boot path.
+- Firmware and binary redistribution rights are separate from the kernel module's source license.
+
+## Attribution and licensing
+
+- Original project: [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock).
+- This repository is an independent Linux integration/documentation project. It is not an official upstream fork and is not endorsed by the upstream maintainers.
+- The upstream Makefile and module source identify GPL-2.0-only licensing. Review the exact upstream revision and all notices before copying or redistributing source.
+- NVIDIA firmware and driver components have separate licensing and provenance requirements.
+- No project-wide license is declared for this documentation repository pending a complete licensing review.
+
+---
+
+<div align="center">
+
+**Technical documentation for a reported configuration. Verify before deployment.**
+
+</div>
