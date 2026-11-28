@@ -13,7 +13,7 @@ The upstream README describes RTX 30 / Ampere as stable, RTX 40 / Ada and RTX 20
 | CPU | AMD Ryzen 5 5600X |
 | Motherboard | ASRock X570 Taichi Razer Edition |
 | Memory | 64 GB DDR4 |
-| GPU 1 | NVIDIA RTX 3080 Ti 12 GB, GA102, PCI ID 10de:2208 |
+| GPU 1 | NVIDIA RTX 3080 Ti 12 GB, GA102, PCI ID 10de:2208, custom liquid-cooled |
 | GPU 2 | NVIDIA RTX 3060 12 GB, GA106, PCI ID 10de:2504 |
 | PCIe links | PCIe 4.0 x8 per GPU |
 | Distribution | Debian 13 |
