@@ -1,4 +1,4 @@
-name: Documentation checks
+name: Documentation link checks
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   markdown:
-    name: Markdown links and formatting
+    name: Markdown links
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
