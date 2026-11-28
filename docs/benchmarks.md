@@ -6,8 +6,8 @@ I am keeping the distinction explicit. A successful unlock log proves that the m
 
 ## Quick read
 
-- Dense FP16/BF16/TF32 GEMM with FP32 accumulation is where the strongest uplift appears. The reports below show roughly **+76% to +91%** on the two relevant GPU families.
-- FP16 with FP16 accumulation and INT8 controls remain essentially unchanged. That is consistent with the unlock targeting the reduced-rate tensor path rather than raising every kind of GPU compute.
+- Dense FP16/BF16/TF32 GEMM with FP32 accumulation is where the strongest uplift appears. The reports below show roughly **+76% to +86%** on the two relevant GPU families.
+- The FP16-accumulation control on the RTX 3080 Ti and FP32 control on the RTX 3060 remain essentially unchanged. That is consistent with the unlock targeting a specific reduced-rate tensor path rather than raising every kind of GPU compute.
 - Diffusion workloads using FP16/BF16 show meaningful but smaller gains, around **+32% to +44%** in the cited RTX 3060 report.
 - These figures are not a prediction for my exact system. The upstream reports use different drivers, CUDA/PyTorch versions, power limits, and test procedures.
 
@@ -71,9 +71,9 @@ This report covers a stock Gigabyte RTX 3060 Gaming OC 12 GB LHR (PCI ID `10de:2
 
 | Input type | Locked run 1 / 2 | Unlocked run 1 / 2 | Reported gain |
 |---|---:|---:|---:|
-| FP16 input, FP32 accumulation | 26.26 / 27.53 TFLOPS | 48.09 / 49.03 TFLOPS | +75% to +87% |
-| BF16 input, FP32 accumulation | 26.34 / 27.51 TFLOPS | 49.07 / 50.24 TFLOPS | +78% to +91% |
-| TF32 input | 13.19 / 13.71 TFLOPS | 23.96 / 24.72 TFLOPS | +75% to +87% |
+| FP16 input, FP32 accumulation | 26.26 / 27.53 TFLOPS | 48.09 / 49.03 TFLOPS | **+78% to +83%** |
+| BF16 input, FP32 accumulation | 26.34 / 27.51 TFLOPS | 49.07 / 50.24 TFLOPS | **+83% to +86%** |
+| TF32 input | 13.19 / 13.71 TFLOPS | 23.96 / 24.72 TFLOPS | **+80% to +82%** |
 | FP32 control | 9.71 / 9.71 TFLOPS | 9.52 TFLOPS | Essentially unchanged |
 
 The unlocked card reached its 170 W power limit during FP16/BF16 tests. Its SM clock was approximately 1750–1810 MHz unlocked versus approximately 1965 MHz locked. The author notes that the per-clock rate roughly doubles, but the stock power ceiling limits the absolute throughput gain.
@@ -92,8 +92,8 @@ The report says all 18 output images generated with matching seeds were bit-iden
 
 ## What these results do—and do not—establish
 
-1. **The strongest effect is precision-specific.** The repeatable pattern across the cited reports is a large uplift for FP16/BF16/TF32 input with FP32 accumulation, with FP16-accumulation and INT8 controls staying flat.
-2. **Dense GEMM is not the same as application performance.** GEMM improved by 76–91% in the listed tests, while the RTX 3080 Ti LLM-prefill test improved by only 2.4–3.9%.
+1. **The strongest effect is precision-specific.** The repeatable pattern across the cited reports is a large uplift for FP16/BF16/TF32 input with FP32 accumulation, with FP16-accumulation and FP32 controls staying flat.
+2. **Dense GEMM is not the same as application performance.** GEMM improved by 76–86% in the listed tests, while the RTX 3080 Ti LLM-prefill test improved by only 2.4–3.9%.
 3. **Power limits matter.** The RTX 3060 report hit its 170 W limit after unlocking. The RTX 3080 Ti report deliberately held a 320 W limit constant. A higher issue rate does not guarantee a proportional application speedup.
 4. **The reports are not perfectly comparable.** They use different drivers, CUDA/PyTorch versions, clocks, kernels, sampling procedures, and unlock paths. Treat each before/after pair as evidence for that one machine, not as a cross-card leaderboard.
 5. **These do not validate my exact host's performance.** My host uses a Ryzen 5 5600X, RTX 3080 Ti + RTX 3060, Debian 13 kernel 6.12.113, and NVIDIA driver 550.163.01. The reports above use newer driver/kernel stacks than my host. I have not published a controlled benchmark run on my own host.
