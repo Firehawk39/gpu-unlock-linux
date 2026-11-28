@@ -16,8 +16,6 @@
   </p>
 </div>
 
-> This repository documents one owner-reported Linux integration. It does not contain the upstream kernel module, an installer, or a tested rollback utility.
-
 ---
 
 ## Why I made this
@@ -25,8 +23,6 @@
 I wanted to experiment with [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) on my own Linux machine without changing the installed NVIDIA host driver. The interesting part was getting the module into the boot process on a machine with **two different NVIDIA GPUs**.
 
 This repository is where I'm documenting what I tried, what the machine reported back, and the details that someone else would need to reproduce the setup. It is an integration write-up around the upstream project—not a separate implementation of the unlock module.
-
-> **Current state:** I have a working result recorded for my RTX 3080 Ti + RTX 3060 setup. The exact boot ordering still needs to be demonstrated from complete boot logs, and I have not yet turned the process into a tested installer.
 
 ## Why I power-limit both GPUs
 
