@@ -114,7 +114,7 @@ sudo install -m 0644 /path/to/extracted-610.43.03/*.bin \
 The author reports using 16 `.bin` files. Verify the exact required filenames and count against the upstream revision you are building; a count of 16 alone does not establish that the correct files are present.
 
 ```bash
-find /usr/lib/firmware/gpu-unlock/610.43.03 -maxdepth 1 -type f -name '*.bin' -printf '%f\\n' | sort
+find /usr/lib/firmware/gpu-unlock/610.43.03 -maxdepth 1 -type f -name '*.bin' -printf '%f\n' | sort
 ```
 
 Do not download firmware from unverified mirrors or commit it to this repository.
@@ -122,7 +122,7 @@ Do not download firmware from unverified mirrors or commit it to this repository
 ### 3. Configure module loading
 
 ```bash
-printf 'gpu_unlock\\n' | sudo tee /etc/modules-load.d/gpu_unlock.conf
+printf 'gpu_unlock\n' | sudo tee /etc/modules-load.d/gpu_unlock.conf
 
 sudo tee /etc/modprobe.d/gpu_unlock.conf >/dev/null <<'EOF'
 options gpu_unlock targets=all
