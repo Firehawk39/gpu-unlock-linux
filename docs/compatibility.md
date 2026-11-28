@@ -23,7 +23,7 @@ The upstream README describes RTX 30 / Ampere as stable, RTX 40 / Ada and RTX 20
 | Firmware input reported | NVIDIA 610.43.03 |
 | RTX 3080 Ti power limit | 305 W, applied by boot script |
 | RTX 3060 power limit | 125 W, applied by boot script |
-| Docker startup | Ordered after `nvidia-power-limits.service` via a Docker drop-in |
+
 
 ## Evidence level
 
@@ -42,4 +42,4 @@ Do not infer support for other GPUs, kernels, distributions, driver branches, fi
 
 Before adding another configuration, capture its exact PCI IDs, kernel, driver, firmware provenance, upstream source revision, build logs, boot logs and recovery procedure. Keep third-party benchmark reports separate from measurements taken on this machine.
 
-See the [reproduction guide](reproducing.md), [GPU power-limit and Docker interlock notes](power-limits.md), [architecture and boot-order notes](architecture.md), [firmware handling](../firmware/README.md), and [benchmark methodology](benchmarks.md).
+See the [reproduction guide](reproducing.md), [GPU power-limit failsafe notes](power-limits.md), [architecture and boot-order notes](architecture.md), [firmware handling](../firmware/README.md), and [benchmark methodology](benchmarks.md).
