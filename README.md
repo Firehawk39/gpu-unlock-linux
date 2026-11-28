@@ -1,11 +1,11 @@
-# gpu-unlock on UmbrelOS
-## GRUB-less / initramfs-independent integration notes
+# gpu-unlock-linux
+## GRUB-less / initramfs-independent Linux integration
 
-A Linux integration guide for [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock), documenting a reported working configuration on a dual-GPU **UmbrelOS** server.
+A Linux integration guide for [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock), documenting a reported working configuration on a dual-GPU Linux server.
 
 The goal of this deployment was to run the upstream GPU unlock sequence at boot without manually editing GRUB configuration or rebuilding the initramfs, while retaining the host's NVIDIA 550.163.01 driver configuration.
 
-> **Status: experimental and hardware-specific.** The configuration and logs below are reported from one machine. They do not establish general compatibility with all UmbrelOS releases, kernels, NVIDIA drivers, motherboards, or GPUs. This repository is an independent integration/documentation project, not an official upstream fork or endorsement.
+> **Status: experimental and hardware-specific.** The configuration and logs below are reported from one machine. They do not establish general compatibility with other Linux distributions, kernels, NVIDIA drivers, motherboards, or GPUs. This repository is an independent integration/documentation project, not an official upstream fork or endorsement.
 
 > **Firmware and binary policy:** Proprietary NVIDIA firmware files and compiled `.ko` modules are intentionally not included. Build the module locally against the target kernel and obtain any required firmware independently from a legitimate source. Do not commit firmware blobs, NVIDIA driver packages, or prebuilt kernel modules.
 
@@ -13,7 +13,7 @@ The goal of this deployment was to run the upstream GPU unlock sequence at boot 
 
 The upstream `gpu-unlock` project targets NVIDIA GPU initialization and Tensor Core speed-selector configuration. Its conventional setup may involve arranging for the module and its firmware to be available early in boot.
 
-On the author's UmbrelOS host, the desired approach was to avoid manual GRUB or initramfs modification on a headless system using an A/B-style OS update model. The reported host used the stock NVIDIA 550.163.01 driver with GSP disabled through:
+The desired approach is to avoid manual GRUB or initramfs modification on a headless Linux system, using standard host-side module configuration. The reported host used the stock NVIDIA 550.163.01 driver with GSP disabled through:
 
 ```text
 /etc/modprobe.d/nvidia-disable-gsp.conf
@@ -61,7 +61,7 @@ This distinction should not be interpreted as a general compatibility guarantee.
 
 | Component | Reported configuration |
 |---|---|
-| OS and kernel | UmbrelOS, Debian 13 base; `6.12.113+deb13-amd64` |
+| Kernel | `6.12.113+deb13-amd64` (reported test environment) |
 | NVIDIA host driver | `550.163.01` |
 | CUDA reported by host driver | `12.4` |
 | NVIDIA GSP | Disabled using `NVreg_EnableGpuFirmware=0` |
@@ -177,9 +177,9 @@ If publishing benchmark claims, include before/after measurements, exact command
 
 ## Updates and rollback
 
-### UmbrelOS updates
+### Distribution and kernel updates
 
-The author reports that OS/kernel updates can replace system-managed paths and require rebuilding/reinstalling the module and restoring local configuration. The exact persistence behavior may vary by UmbrelOS release and update mechanism. After every OS or kernel update, verify the active kernel, module file, firmware files, configuration, and boot logs rather than assuming they survived.
+OS or kernel updates may replace modules, change kernel ABI, alter module-loading behavior, or overwrite system configuration. After every update, verify the active kernel, module file, firmware files, configuration, and boot logs. Rebuild the module against the new kernel when required.
 
 ### Removing this integration
 
@@ -198,16 +198,16 @@ Then perform a controlled shutdown. The author recommends a full cold power-off 
 ## Licensing and attribution
 
 - Original kernel module and research: [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock).
-- This repository documents the author's UmbrelOS integration experience; it is not an official upstream fork or endorsed by the upstream maintainers.
+- This repository documents independent Linux integration work; it is not an official upstream project or endorsed by the upstream maintainers.
 - Review the exact upstream commit's license before copying or modifying source code. Firmware and NVIDIA driver components have separate licensing/provenance considerations.
 - No project-wide license is declared for this documentation baseline pending a complete source and licensing review.
 
 ## Current project status
 
-- [x] Record one reported UmbrelOS dual-GPU configuration.
+- [x] Record one reported dual-GPU Linux configuration.
 - [x] Document the host-side module configuration and reported verification output.
 - [ ] Independently verify upstream firmware requirements and exact file mapping.
 - [ ] Capture full boot logs and prove module load ordering on the tested host.
 - [ ] Add a tested, backup-preserving installer and rollback procedure.
 - [ ] Add reproducible before/after benchmarks.
-- [ ] Validate additional UmbrelOS releases and other Linux distributions.
+- [ ] Validate additional Linux distributions and kernel versions.
